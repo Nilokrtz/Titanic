@@ -7,9 +7,6 @@ function BarraBoss(props) {
         <p className="text-xl font-bold text-[#efe6d2]">
           {props.nome}
         </p>
-        <span className="text-sm text-[#9a90b0]">
-          {props.restantes} questões restantes
-        </span>
       </div>
 
       <div className="mt-2 h-4.5 w-full bg-black p-1">
