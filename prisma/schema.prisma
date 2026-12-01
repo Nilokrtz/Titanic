@@ -124,6 +124,7 @@ model salas_desafio {
   disciplinas       disciplinas?      @relation(fields: [disciplina_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   ranks             ranks?            @relation(fields: [rank_minimo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   tentativas_sala   tentativas_sala[]
+  conquistas        conquistas[]
 }
 
 model tentativas_sala {
@@ -184,18 +185,30 @@ enum tipo_topico_questao {
   logica
 }
 
+enum tipo_regra_conquista {
+  VENCER_SALA
+  VENCER_ULTIMA_SALA
+  ZERO_ERROS
+  ACUMULAR_MOEDAS
+  VENCER_QUANTIDADE_SALAS
+}
+
 model conquistas {
-id            Int   @id @default(autoincrement())
-nome       String   @unique @db.VarChar(50)
-descricao  String?  @db.VarChar(200)
-recompensa   Int    @default(0)
+  id            Int                  @id @default(autoincrement())
+  nome          String               @unique @db.VarChar(50)
+  descricao     String?              @db.VarChar(200)
+  recompensa    Int                  @default(0)
+  tipo_regra    tipo_regra_conquista @default(VENCER_QUANTIDADE_SALAS)
+  meta_valor    Int                  @default(1)
+  sala_id       Int?
+  salas_desafio salas_desafio?       @relation(fields: [sala_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
 }
 
 model cassino {
   id                 Int     @id @default(autoincrement())
-  nome               String  @db.VarChar(50)
-  tipo_recompensa    String  @db.VarChar(20) 
-  valor_recompensa   Int     @default(0)     
-  chance_porcentagem Int                     
+  nome               String  @unique @db.VarChar(50)
+  tipo_recompensa    String  @db.VarChar(20)
+  valor_recompensa   Int     @default(0)
+  chance_porcentagem Int
   descricao          String? @db.VarChar(200)
 }

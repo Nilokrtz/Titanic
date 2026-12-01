@@ -43,11 +43,11 @@ export class PermissoesService {
     await this.findOne(id); 
 
     if (updatePermissoeDto.slug) {
-    const existente = await this.repository.buscarPorSlug(updatePermissoeDto.slug);
-    if (existente && existente.id !== id) {
-      throw new BadRequestException(`Permissão com slug '${updatePermissoeDto.slug}' já existe.`);
+      const existente = await this.repository.buscarPorSlug(updatePermissoeDto.slug);
+      if (existente && existente.id !== id) {
+        throw new BadRequestException(`Permissão com slug '${updatePermissoeDto.slug}' já existe.`);
+      }
     }
-  }
     return this.repository.atualizar(id, updatePermissoeDto);
   }
 

@@ -56,22 +56,22 @@ export class PermissoesRepository {
 
 
 
-async atualizar(id: number, dados: UpdatePermissoeDto) {
-            return this.prisma.permissoes.update({
-                where: { id },
-                data: dados,
-            });
-        }
-    
-        async contarPerfisVinculados(permissaoId: number) {
-            return this.prisma.perfis_permissoes.count({
-                where: { permissao_id: permissaoId },
-            });
-        }
-    
-        async remover(id: number) {
-            return this.prisma.permissoes.delete({
-                where: { id },
-            });
-        }
+    async atualizar(id: number, dados: UpdatePermissoeDto) {
+        return this.prisma.permissoes.update({
+            where: { id },
+            data: dados,
+        });
     }
+
+    async contarPerfisVinculados(permissaoId: number) {
+        return this.prisma.perfis_permissoes.count({
+            where: { permissao_id: permissaoId },
+        });
+    }
+
+    async remover(id: number) {
+        return this.prisma.permissoes.delete({
+            where: { id },
+        });
+    }
+}

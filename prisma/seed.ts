@@ -272,101 +272,115 @@ async function main(){
     },
   });
 
-  console.log('Povoamento completo concluído com sucesso!');
+  const conquistasIniciais = [
+    {
+      nome: 'Em busca do trabalho infinito',
+      descricao: 'Parabens voce finalmente completou a sala do Eevee',
+      recompensa: 50,
+      tipo_regra: 'VENCER_SALA' as const,
+      meta_valor: 1,
+      sala_id: sala1.id,
+    },
+    {
+      nome: 'Diploma Desbloqueado (Ou quase...)',
+      descricao: 'Derrotou o Final Boss e concluiu sem trancar o curso...',
+      recompensa: 150,
+      tipo_regra: 'VENCER_ULTIMA_SALA' as const,
+      meta_valor: 1,
+      sala_id: null,
+    },
+    {
+      nome: 'MegaBrain Unlocked',
+      descricao: 'Parabens voce zerou o jogo sem errar nenhuma questao, voce tem um verdadeiro Big Brain',
+      recompensa: 300,
+      tipo_regra: 'ZERO_ERROS' as const,
+      meta_valor: 1,
+      sala_id: null,
+    },
+    {
+      nome: 'Voce e um Muquirana',
+      descricao: 'Parabens atingiu o maximo de moedas possiveis sem gastar nada',
+      recompensa: 150,
+      tipo_regra: 'ACUMULAR_MOEDAS' as const,
+      meta_valor: 350,
+      sala_id: null,
+    },
+    {
+      nome: 'O Mestre dos Monitores',
+      descricao: 'Parabens voce derrotou todos os monitores',
+      recompensa: 100,
+      tipo_regra: 'VENCER_QUANTIDADE_SALAS' as const,
+      meta_valor: 2,
+      sala_id: null,
+    },
+  ];
 
+  for (const conquista of conquistasIniciais) {
+    await prisma.conquistas.upsert({
+      where: { nome: conquista.nome },
+      update: {
+        descricao: conquista.descricao,
+        recompensa: conquista.recompensa,
+        tipo_regra: conquista.tipo_regra,
+        meta_valor: conquista.meta_valor,
+        sala_id: conquista.sala_id,
+      },
+      create: conquista,
+    });
+  }
 
-const conquistasIniciais = [
-  {
-    nome: 'Em busca do trabalho infinito',
-    descricao: 'Parabens voce finalmente completou a sala do Eevee',
-    recompensa: 50 ,
-  },
-
-{
-  nome: 'Diploma Desbloqueado (Ou quase...)',
-  descricao: 'Derrotou o Final Boss e concluiu sem trancar o curso...',
-  recompensa: 150,
-},
-{
-  nome: 'MegaBrain Unlocked',
-  descricao: 'Parabens voce zerou o jogo sem errar nenhuma questao, voce tem um verdadeiro Big Brain',
-  recompensa: 300,
-},
-{
-  nome: 'Voce e um Muquirana',
-  descricao: 'Parabens atingiu o maximo de moedas possiveis sem gastar nada',
-  recompensa: 150,
-},
-{
-  nome: 'O Mestre dos Monitores',
-  descricao: 'Parabens voce derrotou todos os monitores',
-  recompensa: 100,
-}
-
-
-];
-
-for (const conquista of conquistasIniciais) {
-  await prisma.conquistas.upsert({
-    where: { nome: conquista.nome },
-    update: {},
-    create: conquista,
-  });
-}
-}
-main()
-  .catch((e) =>{
-    console.error('Erro durante a execução do seed: ', e);
-    process.exit(1);
-  })
-  .finally(async () =>{
-    await prisma.$disconnect();
-  });
-
-  await prisma.cassino.upsert({
-    where: { id: 1 },
-    update: {},
-    create: {
+  const opcoesCassino = [
+    {
       nome: 'Sem Sorte',
       tipo_recompensa: 'NADA',
       valor_recompensa: 0,
       chance_porcentagem: 50,
       descricao: 'Você perdeu a aposta',
     },
-  });
-
-  await prisma.cassino.upsert({
-    where: { id: 2 },
-    update: {},
-    create: {
+    {
       nome: 'Consolação',
       tipo_recompensa: 'MOEDAS',
       valor_recompensa: 10,
       chance_porcentagem: 20,
       descricao: 'Recupera 10 moedas da aposta',
     },
-  });
-
-  await prisma.cassino.upsert({
-    where: { id: 3 },
-    update: {},
-    create: {
+    {
       nome: 'Dobro de moedas',
-      tipo_recompensa: 'MOEDAS',
-      valor_recompensa: 40,
+      tipo_recompensa: 'MULTIPLICADOR',
+      valor_recompensa: 2,
       chance_porcentagem: 15,
       descricao: 'Dobra o valor apostado',
     },
-  });
-
-  await prisma.cassino.upsert({
-    where: { id: 4 },
-    update: {},
-    create: {
+    {
       nome: 'Sorteio de Item',
       tipo_recompensa: 'ITEM',
       valor_recompensa: 0,
       chance_porcentagem: 15,
       descricao: 'Ganha 1 item aleatório',
     },
+  ];
+
+  for (const opcao of opcoesCassino) {
+    await prisma.cassino.upsert({
+      where: { nome: opcao.nome },
+      update: {
+        tipo_recompensa: opcao.tipo_recompensa,
+        valor_recompensa: opcao.valor_recompensa,
+        chance_porcentagem: opcao.chance_porcentagem,
+        descricao: opcao.descricao,
+      },
+      create: opcao,
+    });
+  }
+
+  console.log('Povoamento completo concluído com sucesso!');
+}
+
+main()
+  .catch((e) => {
+    console.error('Erro durante a execução do seed: ', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
   });

@@ -376,7 +376,39 @@ export class InventarioItensService {
   }
 
 
-  async findOne(personagemId: number, id: number) {
+  private async validarAcessoPersonagem(
+    personagemId: number,
+    usuarioId: number,
+    permitirMonitor: boolean,
+  ) {
+    const personagem = await this.repository.buscarPersonagemPorId(personagemId);
+
+    if (!personagem) {
+      throw new NotFoundException('Personagem não encontrado.');
+    }
+
+    if (personagem.usuario_id === usuarioId) {
+      return personagem;
+    }
+
+    const usuario = await this.repository.buscarUsuarioComPerfil(usuarioId);
+    const perfil = usuario?.perfis?.nome;
+    const autorizado =
+      perfil === tipo_perfil.ADMIN_PROFESSOR ||
+      (permitirMonitor && perfil === tipo_perfil.MONITOR);
+
+    if (!autorizado) {
+      throw new ForbiddenException(
+        'Você não tem permissão para acessar ou alterar o inventário deste personagem.',
+      );
+    }
+
+    return personagem;
+  }
+
+  async findOne(personagemId: number, id: number, usuarioId: number) {
+    await this.validarAcessoPersonagem(personagemId, usuarioId, true);
+
     const registro = await this.repository.buscarPorIdEPersonagem(
       id,
       personagemId,
@@ -391,11 +423,14 @@ export class InventarioItensService {
     return registro;
   }
 
-  async listarMochila(personagemId: number, filtros: FindInventarioQueryDto) {
-     return this.repository.listarMochilaPaginada(personagemId, filtros);
+  async listarMochila(personagemId: number, filtros: FindInventarioQueryDto, usuarioId: number) {
+    await this.validarAcessoPersonagem(personagemId, usuarioId, true);
+    return this.repository.listarMochilaPaginada(personagemId, filtros);
   }
 
-  async descartarItem(personagemId: number, id: number) {
+  async descartarItem(personagemId: number, id: number, usuarioId: number) {
+    await this.validarAcessoPersonagem(personagemId, usuarioId, false);
+
     const registro = await this.repository.buscarPorIdEPersonagem(
       id,
       personagemId,
@@ -404,6 +439,12 @@ export class InventarioItensService {
     if (!registro || !registro.itens) {
       throw new NotFoundException(
         'Item não encontrado no inventário deste personagem.',
+      );
+    }
+
+    if (registro.itens.tipo_efeito === 'EASTER_EGG') {
+      throw new BadRequestException(
+        'Itens lendários do tipo Easter Egg não podem ser vendidos ou descartados.',
       );
     }
 

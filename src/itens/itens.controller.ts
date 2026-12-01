@@ -25,9 +25,7 @@ export class ItensController {
   @ApiBadRequestResponse({ description: 'Dados invalidos.' })
   @ApiUnauthorizedResponse({ description: 'Token ausente ou invalido.' })
   @ApiForbiddenResponse({ description: 'Acesso negado: Perfil sem permissao.' })
-
-  create(
-    @Body() createItenDto: CreateItenDto) {
+  create(@Body() createItenDto: CreateItenDto) {
     return this.itensService.create(createItenDto);
   }
 
@@ -36,19 +34,20 @@ export class ItensController {
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Lista itens da loja com paginacao e filtros' })
   @ApiOkResponse({ type: ListarItensRespostaDto, description: 'Lista de itens. Com Redis, pode ficar em cache por até 30 segundos.' })
-  @ApiBadRequestResponse({ description: 'Filtros invalidos.' }) 
+  @ApiBadRequestResponse({ description: 'Filtros invalidos.' })
+  @ApiUnauthorizedResponse({ description: 'Token ausente ou invalido.' })
   findAll(@Query() filtros: FindItensQueryDto) {
     return this.itensService.findAll(filtros);
   }
-
 
   @Get(':id')
   @UseGuards(AutenticacaoGuard)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Consulta um item pelo ID' })
-  @ApiParam({ name: 'id', type: Number }) 
+  @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: ItemRespostaDto })
-  @ApiNotFoundResponse({ description: 'Item nao encontrado.' }) 
+  @ApiNotFoundResponse({ description: 'Item nao encontrado.' })
+  @ApiUnauthorizedResponse({ description: 'Token ausente ou invalido.' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.itensService.findOne(id);
   }
@@ -64,9 +63,9 @@ export class ItensController {
   @ApiNotFoundResponse({ description: 'Item não encontrado.' })
   @ApiUnauthorizedResponse({ description: 'Token ausente ou inválido.' })
   @ApiForbiddenResponse({ description: 'Acesso negado: Perfil sem permissão.' })
-  update
-  (@Param('id', ParseIntPipe) id: number, 
-   @Body() updateItenDto: UpdateItenDto,
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateItenDto: UpdateItenDto,
   ) {
     return this.itensService.update(id, updateItenDto);
   }
@@ -80,8 +79,7 @@ export class ItensController {
   @ApiOkResponse({ description: 'Item removido com sucesso.' })
   @ApiNotFoundResponse({ description: 'Item nao encontrado.' })
   @ApiUnauthorizedResponse({ description: 'Token ausente ou invalido.' })
-  @ApiForbiddenResponse({ description: 'Acesso negado: Perfil sem permissao.' }) 
-
+  @ApiForbiddenResponse({ description: 'Acesso negado: Perfil sem permissao.' })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.itensService.remove(id);
   }

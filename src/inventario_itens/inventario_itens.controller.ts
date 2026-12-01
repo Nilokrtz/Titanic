@@ -137,13 +137,17 @@ export class InventarioItensController {
   @ApiParam({ name: 'personagemId', type: Number })
   @ApiOkResponse({ description: 'Itens da mochila listados com sucesso.' })
   @ApiUnauthorizedResponse({ description: 'Token ausente ou inválido.' })
+  @ApiForbiddenResponse({
+    description: 'Apenas o dono do personagem, professor ou monitor pode consultar a mochila.',
+  })
+  @ApiNotFoundResponse({ description: 'Personagem não encontrado.' })
   listarMochila(
     @Param('personagemId', ParseIntPipe) personagemId: number,
     @Query() filtros: FindInventarioQueryDto,
+    @Req() requisicao: Request & { usuarioId: number },
   ) {
-    return this.inventarioItensService.listarMochila(personagemId, filtros);
+    return this.inventarioItensService.listarMochila(personagemId, filtros, requisicao.usuarioId);
   }
-
 
   @Get(':id')
   @UseGuards(AutenticacaoGuard)
@@ -153,29 +157,36 @@ export class InventarioItensController {
   @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ description: 'Item retornado com sucesso.' })
   @ApiUnauthorizedResponse({ description: 'Token ausente ou invalido.' })
-  @ApiNotFoundResponse({ description: 'Item nao encontrado no inventario.' })
+  @ApiForbiddenResponse({
+    description: 'Apenas o dono do personagem, professor ou monitor pode consultar a mochila.',
+  })
+  @ApiNotFoundResponse({ description: 'Personagem ou item nao encontrado no inventario.' })
   findOne(
     @Param('personagemId', ParseIntPipe) personagemId: number,
     @Param('id', ParseIntPipe) id: number,
+    @Req() requisicao: Request & { usuarioId: number },
   ) {
-     return this.inventarioItensService.findOne(personagemId, id);
+    return this.inventarioItensService.findOne(personagemId, id, requisicao.usuarioId);
   }
 
   @Delete(':id')
   @UseGuards(AutenticacaoGuard)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({
-    summary: 'Descarta voluntariamente uma unidade de item da mochila',
+    summary: 'Vende/descarta uma unidade de item da mochila com taxa de 10% (reembolso de 90%)',
   })
   @ApiParam({ name: 'personagemId', type: Number })
   @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ description: 'Item descartado com sucesso.' })
+  @ApiOkResponse({ description: 'Item vendido da mochila com reembolso de 90% do valor.' })
+  @ApiBadRequestResponse({ description: 'Itens do tipo Easter Egg não podem ser vendidos/descartados.' })
   @ApiUnauthorizedResponse({ description: 'Token ausente ou inválido.' })
-  @ApiNotFoundResponse({ description: 'Item não encontrado no inventário.' })
+  @ApiForbiddenResponse({ description: 'Apenas o dono do personagem pode descartar/vender itens.' })
+  @ApiNotFoundResponse({ description: 'Personagem ou item não encontrado no inventário.' })
   descartarItem(
     @Param('personagemId', ParseIntPipe) personagemId: number,
     @Param('id', ParseIntPipe) id: number,
+    @Req() requisicao: Request & { usuarioId: number },
   ) {
-    return this.inventarioItensService.descartarItem(personagemId, id);
+    return this.inventarioItensService.descartarItem(personagemId, id, requisicao.usuarioId);
   }
 }
