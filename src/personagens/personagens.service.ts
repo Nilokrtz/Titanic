@@ -130,17 +130,17 @@ export class PersonagensService {
   }
 
   async findMe(
-  usuarioId: number,
-  filtros: ListarPersonagensMeDto,
-): Promise<ListarPersonagensRespostaDto> {
-  const usuario = await this.repository.buscarPerfilDoUsuario(usuarioId);
+    usuarioId: number,
+    filtros: ListarPersonagensMeDto,
+  ): Promise<ListarPersonagensRespostaDto> {
+    const usuario = await this.repository.buscarPerfilDoUsuario(usuarioId);
 
-  if (!usuario || usuario.excluido_em) {
-    throw new UnauthorizedException('Sessão inválida.');
+    if (!usuario || usuario.excluido_em) {
+      throw new UnauthorizedException('Sessão inválida.');
+    }
+
+    return this.repository.listarMe(usuarioId, filtros);
   }
-
-  return this.repository.listarMe(usuarioId, filtros);
-}
 
   async update(
     id: number,

@@ -12,15 +12,6 @@ export class VenderItemDto {
   item_id?: number;
 
   @ApiPropertyOptional({
-    description: 'ID do item no catálogo (formato alternativo camelCase)',
-    example: 1,
-  })
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  itemId?: number;
-
-  @ApiPropertyOptional({
     description: 'ID do registro no inventário do personagem',
     example: 1,
   })
@@ -28,24 +19,6 @@ export class VenderItemDto {
   @IsInt()
   @Min(1)
   inventario_id?: number;
-
-  @ApiPropertyOptional({
-    description: 'ID do registro no inventário (formato alternativo camelCase)',
-    example: 1,
-  })
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  inventarioId?: number;
-
-  @ApiPropertyOptional({
-    description: 'ID genérico (pode ser o ID do item ou do inventário)',
-    example: 1,
-  })
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  id?: number;
 
   @ApiPropertyOptional({
     description: 'Quantidade de unidades a serem vendidas (padrão: 1)',
@@ -57,4 +30,3 @@ export class VenderItemDto {
   @Min(1)
   quantidade?: number = 1;
 }
-

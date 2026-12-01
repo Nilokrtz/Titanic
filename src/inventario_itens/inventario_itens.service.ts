@@ -13,13 +13,8 @@ export class InventarioItensService {
   async comprarItem(
     personagemId: number,
     comprarItemDto: ComprarItemDto,
-    usuarioId?: number,
+    usuarioId: number,
   ) {
-    const itemId = comprarItemDto.item_id ?? comprarItemDto.itemId;
-    if (!itemId) {
-      throw new BadRequestException('O ID do item (item_id) é obrigatório.');
-    }
-
     const quantidade = comprarItemDto.quantidade ?? 1;
     if (quantidade <= 0) {
       throw new BadRequestException(
@@ -33,27 +28,13 @@ export class InventarioItensService {
       );
     }
 
-    const personagem = await this.repository.buscarPersonagemPorId(personagemId);
+    const personagem = await this.validarAcessoPersonagem(
+      personagemId,
+      usuarioId,
+      false,
+    );
 
-    if (!personagem) {
-      throw new NotFoundException('Personagem não encontrado.');
-    }
-
-    if (usuarioId !== undefined) {
-      const usuario = await this.repository.buscarUsuarioComPerfil(usuarioId);
-
-      const isOwner = personagem.usuario_id === usuarioId;
-      const isAdmin = usuario?.perfis?.nome === tipo_perfil.ADMIN_PROFESSOR;
-
-      if (!isOwner && !isAdmin) {
-        throw new ForbiddenException(
-          'Apenas o dono do personagem pode realizar compras.',
-        );
-      }
-    }
-
-    const item = await this.repository.buscarItemPorId(itemId);
-
+    const item = await this.repository.buscarItemPorId(comprarItemDto.item_id);
     if (!item) {
       throw new NotFoundException('Item não encontrado na loja.');
     }
@@ -74,7 +55,6 @@ export class InventarioItensService {
     }
 
     const inventarioAtual = await this.repository.listarItensDoPersonagem(personagemId);
-
     const totalItensAtuais = inventarioAtual.reduce(
       (acc, curr) => acc + (curr.quantidade ?? 1),
       0,
@@ -87,7 +67,7 @@ export class InventarioItensService {
     }
 
     const itemExistente = inventarioAtual.find(
-      (inv) => inv.item_id === itemId,
+      (inv) => inv.item_id === comprarItemDto.item_id,
     );
 
     const resultado = await this.repository.salvarCompraTransacao(
@@ -117,15 +97,11 @@ export class InventarioItensService {
   async venderItem(
     personagemId: number,
     venderItemDto: VenderItemDto,
-    usuarioId?: number,
+    usuarioId: number,
   ) {
-    const itemId = venderItemDto.item_id ?? venderItemDto.itemId;
-    const inventarioId =
-      venderItemDto.inventario_id ??
-      venderItemDto.inventarioId ??
-      venderItemDto.id;
+    const { item_id, inventario_id } = venderItemDto;
 
-    if (!itemId && !inventarioId) {
+    if (!item_id && !inventario_id) {
       throw new BadRequestException(
         'Informe o item_id ou inventario_id do item a ser vendido.',
       );
@@ -138,38 +114,11 @@ export class InventarioItensService {
       );
     }
 
-    const personagem = await this.repository.buscarPersonagemPorId(personagemId);
+    await this.validarAcessoPersonagem(personagemId, usuarioId, false);
 
-    if (!personagem) {
-      throw new NotFoundException('Personagem não encontrado.');
-    }
-
-    if (usuarioId !== undefined) {
-      const usuario = await this.repository.buscarUsuarioComPerfil(usuarioId);
-
-      const isOwner = personagem.usuario_id === usuarioId;
-      const isAdmin = usuario?.perfis?.nome === tipo_perfil.ADMIN_PROFESSOR;
-
-      if (!isOwner && !isAdmin) {
-        throw new ForbiddenException(
-          'Apenas o dono do personagem pode vender itens do seu inventário.',
-        );
-      }
-    }
-
-    let registro = null;
-
-    if (inventarioId) {
-      registro = await this.repository.buscarPorIdEPersonagem(inventarioId, personagemId);
-    }
-
-    if (!registro && itemId) {
-      registro = await this.repository.buscarPorItemEPersonagem(itemId, personagemId);
-    }
-
-    if (!registro && inventarioId) {
-      registro = await this.repository.buscarPorItemEPersonagem(inventarioId, personagemId);
-    }
+    const registro = inventario_id
+      ? await this.repository.buscarPorIdEPersonagem(inventario_id, personagemId)
+      : await this.repository.buscarPorItemEPersonagem(item_id!, personagemId);
 
     if (!registro || !registro.itens) {
       throw new NotFoundException(
@@ -222,28 +171,15 @@ export class InventarioItensService {
 
   async usarItem(
     personagemId: number,
-    idOuItemId: number,
-    usuarioId?: number,
+    id: number,
+    usuarioId: number,
     usarItemDto?: UsarItemDto,
   ) {
-    const personagem = await this.repository.buscarPersonagemPorId(personagemId);
-
-    if (!personagem) {
-      throw new NotFoundException('Personagem não encontrado.');
-    }
-
-    if (usuarioId !== undefined) {
-      const usuario = await this.repository.buscarUsuarioComPerfil(usuarioId);
-
-      const isOwner = personagem.usuario_id === usuarioId;
-      const isAdmin = usuario?.perfis?.nome === tipo_perfil.ADMIN_PROFESSOR;
-
-      if (!isOwner && !isAdmin) {
-        throw new ForbiddenException(
-          'Apenas o dono do personagem pode usar itens do seu inventário.',
-        );
-      }
-    }
+    const personagem = await this.validarAcessoPersonagem(
+      personagemId,
+      usuarioId,
+      false,
+    );
 
     if ((personagem.vida_atual ?? 100) <= 0) {
       throw new BadRequestException(
@@ -262,27 +198,13 @@ export class InventarioItensService {
         ? await this.repository.buscarSalaPorId(usarItemDto.sala_id)
         : null);
 
-    if (salaVerificar) {
-      const nomeSala = salaVerificar.nome ?? '';
-      const chefeSala = salaVerificar.chefe_nome ?? '';
-      const isBossFinal =
-        /boss\s*final|chefe\s*final/i.test(nomeSala) ||
-        /boss\s*final|chefe\s*final/i.test(chefeSala) ||
-        (/boss/i.test(nomeSala) && /final/i.test(nomeSala)) ||
-        (/boss/i.test(chefeSala) && /final/i.test(chefeSala));
-
-      if (isBossFinal) {
-        throw new BadRequestException(
-          'É proibido usar qualquer item durante a batalha na sala do Boss Final.',
-        );
-      }
+    if (salaVerificar?.boss_final) {
+      throw new BadRequestException(
+        'É proibido usar qualquer item durante a batalha na sala do Boss Final.',
+      );
     }
 
-    let registro = await this.repository.buscarPorIdEPersonagem(idOuItemId, personagemId);
-
-    if (!registro) {
-      registro = await this.repository.buscarPorItemEPersonagem(idOuItemId, personagemId);
-    }
+    const registro = await this.repository.buscarPorIdEPersonagem(id, personagemId);
 
     if (!registro || !registro.itens) {
       throw new NotFoundException(
@@ -374,7 +296,6 @@ export class InventarioItensService {
       inventario: inventarioRestante,
     };
   }
-
 
   private async validarAcessoPersonagem(
     personagemId: number,

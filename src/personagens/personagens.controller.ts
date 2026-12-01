@@ -66,30 +66,30 @@ export class PersonagensController {
   }
 
   @Get('me')
-@UseGuards(AutenticacaoGuard)
-@ApiBearerAuth('JWT-auth')
-@ApiOperation({
-  summary: 'Lista personagens do usuário autenticado com filtros e paginação',
-})
-@ApiOkResponse({
-  type: ListarPersonagensRespostaDto,
-  description: 'Consulta realizada com sucesso.',
-})
-@ApiBadRequestResponse({
-  description: 'Filtros ou paginação inválidos.',
-})
-@ApiUnauthorizedResponse({
-  description: 'Token ausente, inválido ou expirado.',
-})
-findMe(
-  @Query() filtros: ListarPersonagensMeDto,
-  @Req() requisicao: Request & { usuarioId: number },
-): Promise<ListarPersonagensRespostaDto> {
-  return this.personagensService.findMe(
-    requisicao.usuarioId,
-    filtros,
-  );
-}
+  @UseGuards(AutenticacaoGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary: 'Lista personagens do usuário autenticado com filtros e paginação',
+  })
+  @ApiOkResponse({
+    type: ListarPersonagensRespostaDto,
+    description: 'Consulta realizada com sucesso.',
+  })
+  @ApiBadRequestResponse({
+    description: 'Filtros ou paginação inválidos.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Token ausente, inválido ou expirado.',
+  })
+  findMe(
+    @Query() filtros: ListarPersonagensMeDto,
+    @Req() requisicao: Request & { usuarioId: number },
+  ): Promise<ListarPersonagensRespostaDto> {
+    return this.personagensService.findMe(
+      requisicao.usuarioId,
+      filtros,
+    );
+  }
 
   @Get('ranking/xp')
   @UseGuards(AutenticacaoGuard)

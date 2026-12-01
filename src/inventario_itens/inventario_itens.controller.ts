@@ -41,7 +41,6 @@ export class InventarioItensController {
     @Body() comprarItemDto: ComprarItemDto,
     @Req() requisicao: Request & { usuarioId: number },
   ) {
-
     return this.inventarioItensService.comprarItem(
       personagemId,
       comprarItemDto,
@@ -77,7 +76,6 @@ export class InventarioItensController {
     @Body() venderItemDto: VenderItemDto,
     @Req() requisicao: Request & { usuarioId: number },
   ) {
-
     return this.inventarioItensService.venderItem(
       personagemId,
       venderItemDto,
@@ -99,7 +97,7 @@ export class InventarioItensController {
   @ApiParam({
     name: 'id',
     type: Number,
-    description: 'ID do registro no inventário ou ID do item',
+    description: 'ID do registro no inventário',
   })
   @ApiOkResponse({ description: 'Item utilizado com sucesso.' })
   @ApiBadRequestResponse({
@@ -119,7 +117,6 @@ export class InventarioItensController {
     @Req() requisicao: Request & { usuarioId: number },
     @Body() usarItemDto?: UsarItemDto,
   ) {
-
     return this.inventarioItensService.usarItem(
       personagemId,
       id,

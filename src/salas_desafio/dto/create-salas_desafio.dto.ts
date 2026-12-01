@@ -1,4 +1,4 @@
-import {IsString,IsNotEmpty,IsInt,IsOptional,Min,MaxLength} from 'class-validator';
+import {IsString,IsNotEmpty,IsInt,IsOptional,Min,MaxLength,IsBoolean} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateSalasDesafioDto {
@@ -51,4 +51,9 @@ export class CreateSalasDesafioDto {
   @IsInt()
   @Min(1)
   disciplina_id?: number;
+
+  @ApiPropertyOptional({ type: 'boolean', description: 'Indica se a sala é do Boss Final', example: false, default: false })
+  @IsOptional()
+  @IsBoolean()
+  boss_final?: boolean;
 }

@@ -120,6 +120,7 @@ model salas_desafio {
   xp_recompensa     Int
   moedas_recompensa Int
   dano_base_erro    Int
+  boss_final        Boolean           @default(false)
   quiz_questoes     quiz_questoes[]
   disciplinas       disciplinas?      @relation(fields: [disciplina_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   ranks             ranks?            @relation(fields: [rank_minimo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)

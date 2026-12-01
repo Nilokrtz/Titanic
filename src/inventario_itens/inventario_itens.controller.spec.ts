@@ -3,10 +3,16 @@ import { InventarioItensController } from './inventario_itens.controller.js';
 import { InventarioItensService } from './inventario_itens.service.js';
 
 describe('InventarioItensController', () => {
+  const comprarItem = vi.fn();
+  const venderItem = vi.fn();
+  const usarItem = vi.fn();
   const listarMochila = vi.fn();
   const findOne = vi.fn();
   const descartarItem = vi.fn();
   const service = {
+    comprarItem,
+    venderItem,
+    usarItem,
     listarMochila,
     findOne,
     descartarItem,
@@ -16,6 +22,27 @@ describe('InventarioItensController', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('repassa usuarioId em comprarItem, venderItem e usarItem', async () => {
+    const req = { usuarioId: 10 } as Request & { usuarioId: number };
+    comprarItem.mockResolvedValueOnce({ moedas_atuais: 35 });
+    venderItem.mockResolvedValueOnce({ moedas_atuais: 80 });
+    usarItem.mockResolvedValueOnce({ vida_atual: 100 });
+
+    await expect(controller.comprarItem(1, { item_id: 2, quantidade: 1 }, req)).resolves.toEqual({
+      moedas_atuais: 35,
+    });
+    await expect(controller.venderItem(1, { item_id: 2, quantidade: 1 }, req)).resolves.toEqual({
+      moedas_atuais: 80,
+    });
+    await expect(controller.usarItem(1, 5, req, { sala_id: 1 })).resolves.toEqual({
+      vida_atual: 100,
+    });
+
+    expect(comprarItem).toHaveBeenCalledWith(1, { item_id: 2, quantidade: 1 }, 10);
+    expect(venderItem).toHaveBeenCalledWith(1, { item_id: 2, quantidade: 1 }, 10);
+    expect(usarItem).toHaveBeenCalledWith(1, 5, 10, { sala_id: 1 });
   });
 
   it('repassa usuarioId em listarMochila, findOne e descartarItem', async () => {
