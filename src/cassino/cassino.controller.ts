@@ -6,9 +6,8 @@ import { UpdateCassinoDto } from './dto/update-cassino.dto.js';
 import { FindCassinoQueryDto } from './dto/find-cassino-query.dto.js';
 import { ApostarCassinoDto } from './dto/apostar-cassino.dto.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { tipo_perfil } from '../generated/prisma/client.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { ApiTags, ApiOperation, ApiOkResponse, ApiCreatedResponse, ApiBadRequestResponse, ApiUnauthorizedResponse, ApiForbiddenResponse, ApiBearerAuth, ApiParam, ApiNotFoundResponse } from '@nestjs/swagger';
 
 @ApiTags('Cassino')
@@ -17,8 +16,8 @@ export class CassinoController {
   constructor(private readonly cassinoService: CassinoService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_CASSINO')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastrar uma nova opção de prêmio para o cassino' })
   @ApiCreatedResponse({ description: 'Nova opção do cassino cadastrada com sucesso' })
@@ -52,8 +51,8 @@ export class CassinoController {
   }
 
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_CASSINO')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualizar os dados de uma opção do cassino' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da opção do cassino', example: 1 })
@@ -67,8 +66,8 @@ export class CassinoController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_CASSINO')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Deletar uma opção do cassino' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da opção do cassino', example: 1 })

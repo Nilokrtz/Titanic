@@ -1,9 +1,8 @@
 import { Controller, Post, Get, Put, Body, Param, Delete, Query, ParseIntPipe, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiOkResponse, ApiCreatedResponse, ApiBadRequestResponse, ApiUnauthorizedResponse, ApiForbiddenResponse, ApiBearerAuth, ApiParam, ApiNotFoundResponse } from '@nestjs/swagger';
-import { tipo_perfil } from '../generated/prisma/client.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { PermissoesService } from './permissoes.service.js';
 import { CreatePermissoeDto } from './dto/create-permissoe.dto.js';
 import { FindPermissoesQueryDto } from './dto/find-permissoes-query.dto.js';
@@ -15,8 +14,8 @@ export class PermissoesController {
   constructor(private readonly permissoesService: PermissoesService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_PERMISSOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastra uma nova permissão' })
   @ApiCreatedResponse({ description: 'Permissão cadastrada com sucesso.' })
@@ -49,8 +48,8 @@ export class PermissoesController {
   }
 
   @Put(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_PERMISSOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza os dados de uma permissão pelo ID' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da permissão', example: 1 })
@@ -64,8 +63,8 @@ export class PermissoesController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_PERMISSOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove uma permissão nao associada a nenhum perfil' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da permissão', example: 1 })

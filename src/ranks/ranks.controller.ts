@@ -3,10 +3,9 @@ import { RanksService } from './ranks.service.js';
 import { CreateRankDto } from './dto/create-rank.dto.js';
 import { UpdateRankDto } from './dto/update-rank.dto.js';
 import { ApiTags, ApiOperation, ApiResponse, ApiBadRequestResponse, ApiNotFoundResponse, ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiUnauthorizedResponse, ApiOkResponse, ApiParam } from '@nestjs/swagger';
-import { tipo_perfil } from '../generated/prisma/client.js'
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { FindRanksQueryDto } from './dto/find-ranks-query.dto.js';
 
 
@@ -16,8 +15,8 @@ export class RanksController {
   constructor(private readonly ranksService: RanksService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_RANKS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastra um novo rank' })
   @ApiCreatedResponse({ description: 'Rank cadastrado com sucesso.' })
@@ -51,8 +50,8 @@ export class RanksController {
   }
  
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_RANKS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza os dados de um rank' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do rank', example: 1 })
@@ -66,8 +65,8 @@ export class RanksController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_RANKS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove um rank pelo ID' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do rank', example: 1 })

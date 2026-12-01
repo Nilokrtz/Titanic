@@ -1,9 +1,8 @@
 import {Controller,Post,Get,Delete,Body,UseGuards, Param, ParseIntPipe, Query, Patch} from '@nestjs/common';
 import { ApiBadRequestResponse,ApiBearerAuth,ApiCreatedResponse,ApiForbiddenResponse,ApiOperation,ApiTags,ApiUnauthorizedResponse,ApiOkResponse, ApiParam, ApiNotFoundResponse} from '@nestjs/swagger';
-import { tipo_perfil } from '../generated/prisma/client.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { SalasDesafioService } from './salas_desafio.service.js';
 import { CreateSalasDesafioDto } from './dto/create-salas_desafio.dto.js';
 import { UpdateSalasDesafioDto } from './dto/update-salas_desafio.dto.js';
@@ -15,8 +14,8 @@ export class SalasDesafioController {
   constructor(private readonly salasDesafioService: SalasDesafioService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_SALAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastra uma nova sala de desafio' })
   @ApiCreatedResponse({ description: 'Sala cadastrada com sucesso.' })
@@ -50,8 +49,8 @@ export class SalasDesafioController {
   }
 
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard,RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_SALAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza os dados de uma sala de desafio' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da sala de desafio' })
@@ -65,8 +64,8 @@ export class SalasDesafioController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_SALAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove uma sala de desafio' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da sala de desafio' })

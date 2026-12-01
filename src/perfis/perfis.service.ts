@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ListarPerfisDto } from './dto/listar-perfis.dto.js';
 import { ListarPerfisRespostaDto } from './dto/listar-perfis-resposta.dto.js';
 import { PerfilRespostaDto } from './dto/perfil-resposta.dto.js';
@@ -6,6 +6,7 @@ import { UpdatePerfiDto } from './dto/update-perfi.dto.js';
 import { PerfisRepository } from './perfis.repository.js';
 import { PermissoesRepository } from '../permissoes/permissoes.repository.js';
 import { AdicionarPermissaoPerfilDto } from './dto/adicionar-permissao-perfil.dto.js';
+import { FindPermissoesQueryDto } from '../permissoes/dto/find-permissoes-query.dto.js';
 
 
 @Injectable()
@@ -42,15 +43,13 @@ export class PerfisService {
     return this.repository.atualizarDescricao(id, atualizacao.descricao);
   }
 
-  async listarPermissoes(id: number) {
-    const perfil = await this.repository.listarPermissoesDoPerfil(id);
+  async listarPermissoes(id: number, query: FindPermissoesQueryDto) {
+    const perfil = await this.repository.buscarPorId(id);
     if (!perfil) {
       throw new NotFoundException(`Perfil com ID ${id} não encontrado.`);
     }
 
-    const permissoes = perfil.perfis_permissoes.map((item) => item.permissoes);
-
-    return { dados: permissoes };
+    return this.repository.listarPermissoesDoPerfil(id, query);
   }
 
   async adicionarPermissao(id: number, dto: AdicionarPermissaoPerfilDto) {

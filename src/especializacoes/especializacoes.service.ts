@@ -20,14 +20,12 @@ export class EspecializacoesService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
-    const{dados, total} = await this.repository.listarComPaginacao(query);
-    const totalPaginas = Math.ceil(total / limit);
+    const { items, total } = await this.repository.listarComPaginacao(query);
 
-    return{
-      dados,
+    return {
+      items,
       total,
       page,
-      totalPaginas,
       limit,
     };
   }

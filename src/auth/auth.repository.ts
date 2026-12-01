@@ -98,4 +98,23 @@ export class AuthRepository {
       select: { perfis: { select: { nome: true } } },
     });
   }
+
+  buscarPermissoes(usuarioId: number) {
+    return this.prisma.usuarios.findUnique({
+      where: { id: usuarioId },
+      select: {
+        perfis: {
+          select: {
+            perfis_permissoes: {
+              select: {
+                permissoes: {
+                  select: { slug: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  }
 }

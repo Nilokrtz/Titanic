@@ -27,10 +27,9 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { tipo_perfil } from '../generated/prisma/client.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
 import { UsuariosService } from './usuarios.service.js';
 import { CreateUsuarioDto } from './dto/create-usuario.dto.js';
 import { ListarUsuariosDto } from './dto/listar-usuarios.dto.js';
@@ -44,8 +43,8 @@ export class UsuariosController {
   constructor(private readonly usuariosService: UsuariosService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_USUARIOS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastra um usuário pelo professor' })
   @ApiCreatedResponse({ type: UsuarioRespostaDto })
@@ -99,8 +98,8 @@ export class UsuariosController {
   }
 
   @Put(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_USUARIOS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza um usuário pelo professor' })
   @ApiParam({ name: 'id', type: Number })
@@ -121,8 +120,8 @@ export class UsuariosController {
 
   @Delete(':id')
   @HttpCode(204)
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_USUARIOS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Exclui um usuário logicamente' })
   @ApiParam({ name: 'id', type: Number })

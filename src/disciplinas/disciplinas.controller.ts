@@ -3,10 +3,9 @@ import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post,
 import { ApiBadRequestResponse, ApiBearerAuth,ApiCreatedResponse, 
   ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, 
   ApiParam, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { tipo_perfil } from '../generated/prisma/client.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
 import { DisciplinasService } from './disciplinas.service.js';
 import { CreateDisciplinaDto } from './dto/create-disciplina.dto.js';
 import { FindDisciplinasQueryDto } from './dto/find-disciplinas-query.dto.js';
@@ -19,8 +18,8 @@ export class DisciplinasController {
   constructor(private readonly disciplinasService: DisciplinasService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_DISCIPLINAS')
   @ApiOperation({ summary: 'Cadastra uma nova disciplina' })
   @ApiCreatedResponse({ description: 'Disciplina cadastrada com sucesso.' })
   @ApiBadRequestResponse({
@@ -58,8 +57,8 @@ export class DisciplinasController {
   }
 
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_DISCIPLINAS')
   @ApiOperation({ summary: 'Atualiza uma disciplina' })
   @ApiParam({
     name: 'id',
@@ -82,8 +81,8 @@ export class DisciplinasController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_DISCIPLINAS')
   @ApiOperation({ summary: 'Remove uma disciplina sem salas vinculadas' })
   @ApiParam({
     name: 'id',

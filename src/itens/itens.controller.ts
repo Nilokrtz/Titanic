@@ -1,9 +1,8 @@
 import { Controller, Get, Post, Body, Put, Param, Delete, Query, UseGuards, ParseIntPipe } from '@nestjs/common';
 import{ ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse, } from '@nestjs/swagger';
-import { tipo_perfil } from '../generated/prisma/client.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { ItensService } from './itens.service.js';
 import { ItemRespostaDto } from './dto/item-resposta.dto.js';
 import { FindItensQueryDto } from './dto/find-itens-query.dto.js';
@@ -17,8 +16,8 @@ export class ItensController {
   constructor(private readonly itensService: ItensService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_ITENS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastra um novo item na loja' })
   @ApiCreatedResponse({ type: ItemRespostaDto })
@@ -53,8 +52,8 @@ export class ItensController {
   }
 
   @Put(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_ITENS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza dados de um item' })
   @ApiParam({ name: 'id', type: Number })
@@ -71,8 +70,8 @@ export class ItensController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_ITENS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove um item da loja' })
   @ApiParam({ name: 'id', type: Number })

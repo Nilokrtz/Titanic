@@ -22,16 +22,16 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { tipo_perfil } from '../generated/prisma/client.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
 import { PerfisService } from './perfis.service.js';
 import { ListarPerfisDto } from './dto/listar-perfis.dto.js';
 import { ListarPerfisRespostaDto } from './dto/listar-perfis-resposta.dto.js';
 import { PerfilRespostaDto } from './dto/perfil-resposta.dto.js';
 import { UpdatePerfiDto } from './dto/update-perfi.dto.js';
 import { AdicionarPermissaoPerfilDto } from './dto/adicionar-permissao-perfil.dto.js';
+import { FindPermissoesQueryDto } from '../permissoes/dto/find-permissoes-query.dto.js';
 
 @ApiTags('Perfis')
 @Controller('perfis')
@@ -65,8 +65,8 @@ export class PerfisController {
   }
 
   @Put(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_PERFIS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza a descrição de um perfil' })
   @ApiParam({ name: 'id', type: Number })
@@ -87,17 +87,20 @@ export class PerfisController {
   @Get(':id/permissoes')
   @UseGuards(AutenticacaoGuard)
   @ApiBearerAuth('JWT-auth')
-  @ApiOperation({ summary: 'Lista as permissões associadas a um perfil' })
+  @ApiOperation({ summary: 'Lista as permissões associadas a um perfil com paginação e filtros' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do perfil', example: 1 })
   @ApiOkResponse({ description: 'Permissões do perfil retornadas com sucesso.' })
   @ApiNotFoundResponse({ description: 'Perfil não encontrado.' })
-  listarPermissoesDoPerfil(@Param('id', ParseIntPipe) id: number) {
-    return this.perfisService.listarPermissoes(id);
+  listarPermissoesDoPerfil(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() query: FindPermissoesQueryDto,
+  ) {
+    return this.perfisService.listarPermissoes(id, query);
   }
 
   @Post(':id/permissoes')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_PERFIS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Adiciona uma permissão a um perfil' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do perfil', example: 1 })
@@ -113,8 +116,8 @@ export class PerfisController {
   }
 
   @Delete(':id/permissoes/:permissaoId')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_PERFIS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove uma permissão de um perfil' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do perfil', example: 1 })

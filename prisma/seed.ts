@@ -34,25 +34,68 @@ async function main(){
     create: { nome: 'MONITOR', descricao: 'Perfil de Monitor' },
   });
 
-  const permissaoGeral = await prisma.permissoes.upsert({
-    where: { slug: 'ACESSO_GERAL' },
-    update: {},
-    create: { slug: 'ACESSO_GERAL', descricao: 'Permissão de acesso geral'}
-  });
+  const listaPermissoes = [
+    { slug: 'GERENCIAR_PERFIS', descricao: 'Permite atualizar perfis e gerenciar suas permissões' },
+    { slug: 'GERENCIAR_PERMISSOES', descricao: 'Permite criar, atualizar e remover permissões' },
+    { slug: 'GERENCIAR_RANKS', descricao: 'Permite criar, atualizar e remover ranks' },
+    { slug: 'GERENCIAR_ESPECIALIZACOES', descricao: 'Permite criar, atualizar e remover especializações' },
+    { slug: 'GERENCIAR_SALAS', descricao: 'Permite criar, atualizar e remover salas de desafio' },
+    { slug: 'GERENCIAR_QUESTOES', descricao: 'Permite criar, atualizar e remover questões de quiz' },
+    { slug: 'VISUALIZAR_QUESTOES', descricao: 'Permite listar e consultar questões de quiz' },
+    { slug: 'GERENCIAR_TENTATIVAS', descricao: 'Permite atualizar e remover tentativas de sala' },
+    { slug: 'VISUALIZAR_TENTATIVAS', descricao: 'Permite listar e consultar tentativas de sala' },
+    { slug: 'GERENCIAR_PERSONAGENS', descricao: 'Permite remover personagens' },
+    { slug: 'VISUALIZAR_PERSONAGENS', descricao: 'Permite listar todos os personagens' },
+    { slug: 'GERENCIAR_USUARIOS', descricao: 'Permite criar, atualizar e remover usuários' },
+    { slug: 'GERENCIAR_ITENS', descricao: 'Permite criar, atualizar e remover itens da loja' },
+    { slug: 'GERENCIAR_DISCIPLINAS', descricao: 'Permite criar, atualizar e remover disciplinas' },
+    { slug: 'GERENCIAR_CONQUISTAS', descricao: 'Permite criar, atualizar e remover conquistas' },
+    { slug: 'GERENCIAR_CASSINO', descricao: 'Permite criar, atualizar e remover opções do cassino' },
+  ];
 
-  await prisma.perfis_permissoes.upsert({
-    where: {
-      perfil_id_permissao_id: {
-        perfil_id: perfilAdmin.id,
-        permissao_id: permissaoGeral.id,
+  const permissoesMonitor = new Set([
+    'VISUALIZAR_QUESTOES',
+    'VISUALIZAR_TENTATIVAS',
+    'VISUALIZAR_PERSONAGENS',
+  ]);
+
+  for (const item of listaPermissoes) {
+    const permissao = await prisma.permissoes.upsert({
+      where: { slug: item.slug },
+      update: { descricao: item.descricao },
+      create: item,
+    });
+
+    await prisma.perfis_permissoes.upsert({
+      where: {
+        perfil_id_permissao_id: {
+          perfil_id: perfilAdmin.id,
+          permissao_id: permissao.id,
+        },
       },
-    },
-    update: {},
-    create: {
-      perfil_id: perfilAdmin.id,
-      permissao_id: permissaoGeral.id,
-    },
-  });
+      update: {},
+      create: {
+        perfil_id: perfilAdmin.id,
+        permissao_id: permissao.id,
+      },
+    });
+
+    if (permissoesMonitor.has(item.slug)) {
+      await prisma.perfis_permissoes.upsert({
+        where: {
+          perfil_id_permissao_id: {
+            perfil_id: perfilMonitor.id,
+            permissao_id: permissao.id,
+          },
+        },
+        update: {},
+        create: {
+          perfil_id: perfilMonitor.id,
+          permissao_id: permissao.id,
+        },
+      });
+    }
+  }
 
   const especializacaoDev = await prisma.especializacoes.upsert({
     where: { nome: 'back_end' },

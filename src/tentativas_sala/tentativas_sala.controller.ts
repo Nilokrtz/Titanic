@@ -1,10 +1,9 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { tipo_perfil } from '../generated/prisma/enums.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
 import { CreateTentativasDto } from './dto/create-tentativas_sala.dto.js';
 import { UpdateTentativasDto } from './dto/update-tentativas_sala.dto.js';
 import { FindTentativasQueryDto } from './dto/find-tentativas-query.dto.js';
@@ -31,8 +30,8 @@ export class TentativasSalaController {
   }
 
   @Get()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR, tipo_perfil.MONITOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('VISUALIZAR_TENTATIVAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Lista o histórico de tentativas com paginação e filtros' })
   @ApiOkResponse({ description: 'Lista paginada de tentativas retornada com sucesso.' })
@@ -43,8 +42,8 @@ export class TentativasSalaController {
   }
 
   @Get(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR, tipo_perfil.MONITOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('VISUALIZAR_TENTATIVAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Consulta os detalhes de uma tentativa pelo ID' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da tentativa' })
@@ -56,8 +55,8 @@ export class TentativasSalaController {
   }
 
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_TENTATIVAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza dados/status de uma tentativa' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da tentativa' })
@@ -71,8 +70,8 @@ export class TentativasSalaController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_TENTATIVAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove um registro de tentativa (Apenas Professores/Admins)' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da tentativa' })

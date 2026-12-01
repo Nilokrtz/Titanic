@@ -6,9 +6,8 @@ import { UpdateConquistaDto } from './dto/update-conquista.dto.js';
 import { FindConquistasQueryDto } from './dto/find-conquistas-query.dto.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
 import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiUnauthorizedResponse, ApiTags, ApiCreatedResponse, ApiBadRequestResponse, ApiForbiddenResponse } from '@nestjs/swagger';
-import { tipo_perfil } from '../generated/prisma/client.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 
 @ApiTags('Conquistas')
 @Controller('conquistas')
@@ -16,8 +15,8 @@ export class ConquistasController {
   constructor(private readonly conquistasService: ConquistasService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_CONQUISTAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastrar uma nova conquista' })
   @ApiCreatedResponse({ description: 'Conquista cadastrada com sucesso' })
@@ -67,8 +66,8 @@ export class ConquistasController {
   }
 
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_CONQUISTAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualizar os dados de uma conquista' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da conquista', example: 1 })
@@ -82,8 +81,8 @@ export class ConquistasController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_CONQUISTAS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Deletar uma conquista' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da conquista', example: 1 })

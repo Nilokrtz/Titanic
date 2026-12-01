@@ -35,7 +35,7 @@ export class PermissoesRepository {
             where.descricao = { contains: filtros.descricao, mode: 'insensitive' };
         }
 
-        const [dados, total] = await Promise.all([
+        const [items, total] = await Promise.all([
             this.prisma.permissoes.findMany({
                 where,
                 skip,
@@ -45,7 +45,7 @@ export class PermissoesRepository {
             this.prisma.permissoes.count({ where }),
         ]);
 
-        return { dados, total };
+        return { items, total };
     }
 
     async buscarPorId(id: number) {

@@ -3,6 +3,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ListarPerfisDto } from './dto/listar-perfis.dto.js';
 import { ListarPerfisRespostaDto } from './dto/listar-perfis-resposta.dto.js';
+import { FindPermissoesQueryDto } from '../permissoes/dto/find-permissoes-query.dto.js';
 
 @Injectable()
 export class PerfisRepository {
@@ -54,19 +55,49 @@ export class PerfisRepository {
     });
   }
 
-  async listarPermissoesDoPerfil(perfilId: number) {
-    return this.prisma.perfis.findUnique({
-      where: { id: perfilId },
-      select: {
-        id: true,
-        nome: true,
-        perfis_permissoes: {
-          select: {
-            permissoes: true, 
-          },
-        },
+  async listarPermissoesDoPerfil(
+    perfilId: number,
+    query: FindPermissoesQueryDto,
+  ) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+
+    const where: Prisma.permissoesWhereInput = {
+      perfis_permissoes: {
+        some: { perfil_id: perfilId },
       },
-    });
+    };
+
+    if (query.slug) {
+      where.slug = {
+        contains: query.slug,
+        mode: 'insensitive',
+      };
+    }
+
+    if (query.descricao) {
+      where.descricao = {
+        contains: query.descricao,
+        mode: 'insensitive',
+      };
+    }
+
+    const [total, items] = await Promise.all([
+      this.prisma.permissoes.count({ where }),
+      this.prisma.permissoes.findMany({
+        where,
+        orderBy: { id: 'asc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+    };
   }
 
   async adicionarPermissao(perfilId: number, permissaoId: number) {

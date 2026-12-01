@@ -34,7 +34,7 @@ export class RanksRepository {
       where.nivel_acesso = filtros.nivel_acesso;
     }
 
-    const [data, total] = await Promise.all([
+    const [items, total] = await Promise.all([
         this.prisma.ranks.findMany({
             where,
             skip,
@@ -43,7 +43,7 @@ export class RanksRepository {
         }),
         this.prisma.ranks.count({ where }),
     ]);
-    return { data, total};
+    return { items, total };
   }
 
   async buscarPorId(id: number) {

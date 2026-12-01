@@ -39,13 +39,12 @@ export class RanksService {
     return this.cache.consultar(chave, async () => {
       const page = query.page ?? 1;
       const limit = query.limit ?? 10;
-      const {data, total} = await this.repository.listarComPaginacao(query);
+      const { items, total } = await this.repository.listarComPaginacao(query);
 
       return {
-        data,
+        items,
         total,
         page,
-        totalPaginas: Math.ceil(total / limit),
         limit,
       };
     });

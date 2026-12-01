@@ -6,6 +6,7 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { AuthRepository } from './auth.repository.js';
 import { AutenticacaoGuard } from './guards/autenticacao.guard.js';
+import { PermissoesGuard } from './guards/permissoes.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { SenhasService } from './senhas.service.js';
 import { EmailService } from './email.service.js';
@@ -44,9 +45,10 @@ import { EventosProducerService } from '../eventos/eventos_producer.service.js';
     SenhasService,
     EmailService,
     AutenticacaoGuard,
+    PermissoesGuard,
     RolesGuard,
     EventosProducerService
   ],
-  exports: [AutenticacaoGuard, RolesGuard, SenhasService, JwtModule, AuthRepository, EmailService],
+  exports: [AutenticacaoGuard, PermissoesGuard, RolesGuard, SenhasService, JwtModule, AuthRepository, EmailService],
 })
 export class AuthModule {}

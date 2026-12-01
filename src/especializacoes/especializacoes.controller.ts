@@ -1,9 +1,8 @@
 import { Controller, Post, Get, Patch, Delete, Body, Param, Query, ParseIntPipe, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiOkResponse, ApiCreatedResponse, ApiBadRequestResponse, ApiNotFoundResponse, ApiUnauthorizedResponse, ApiForbiddenResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
-import { tipo_perfil } from '../generated/prisma/client.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { EspecializacoesService } from './especializacoes.service.js';
 import { CreateEspecializacoeDto } from './dto/create-especializacoes.dto.js';
 import { UpdateEspecializacoeDto } from './dto/update-especializacoes.dto.js';
@@ -15,8 +14,8 @@ export class EspecializacoesController {
   constructor(private readonly especializacoesService: EspecializacoesService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_ESPECIALIZACOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastra uma nova especialização' })
   @ApiCreatedResponse({ description: 'Especialização cadastrada com sucesso.' })
@@ -50,8 +49,8 @@ export class EspecializacoesController {
   }
 
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_ESPECIALIZACOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza os dados de uma especialização' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da especialização', example: 1 })
@@ -65,8 +64,8 @@ export class EspecializacoesController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_ESPECIALIZACOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove uma especialização pelo ID' })
   @ApiParam({ name: 'id', type: Number, description: 'ID da especialização', example: 1 })

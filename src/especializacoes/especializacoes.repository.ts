@@ -35,7 +35,7 @@ export class EspecializacoesRepository {
     };
   }
 
-  const [dados, total] = await Promise.all([
+  const [items, total] = await Promise.all([
     this.prisma.especializacoes.findMany({
       where,
       skip,
@@ -45,7 +45,7 @@ export class EspecializacoesRepository {
     this.prisma.especializacoes.count({ where }),
   ]);
 
-  return { dados, total };
+  return { items, total };
 }
 
     async buscarPorId(id: number) {

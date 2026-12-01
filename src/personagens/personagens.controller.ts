@@ -1,10 +1,9 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, ParseIntPipe, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { tipo_perfil } from '../generated/prisma/client.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
 import { PersonagensService } from './personagens.service.js';
 import { CreatePersonagenDto } from './dto/create-personagen.dto.js';
 import { ListarPersonagensDto } from './dto/listar-personagens.dto.js';
@@ -53,8 +52,8 @@ export class PersonagensController {
   }
 
   @Get()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR, tipo_perfil.MONITOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('VISUALIZAR_PERSONAGENS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Lista personagens para o professor e o monitor' })
   @ApiOkResponse({ type: ListarPersonagensRespostaDto })
@@ -165,8 +164,8 @@ export class PersonagensController {
 
   @Delete(':id')
   @HttpCode(204)
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_PERSONAGENS')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Exclui um personagem, seu inventário e suas tentativas' })
   @ApiParam({ name: 'id', type: Number })

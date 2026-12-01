@@ -1,10 +1,9 @@
 import { Controller, Post,Get, Body, UseGuards, Query, ParseIntPipe, Param, Patch, Delete, Req } from '@nestjs/common';
 import {ApiBadRequestResponse,ApiBearerAuth,ApiCreatedResponse,ApiForbiddenResponse,ApiNotFoundResponse,ApiOperation,ApiTags,ApiUnauthorizedResponse, ApiOkResponse, ApiParam} from '@nestjs/swagger';
 import type { Request } from 'express';
-import { tipo_perfil } from '../generated/prisma/client.js';
 import { AutenticacaoGuard } from '../auth/guards/autenticacao.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { PermissoesGuard } from '../auth/guards/permissoes.guard.js';
+import { Permissoes } from '../auth/decorators/permissoes.decorator.js';
 import { QuizQuestoesService } from './quiz_questoes.service.js';
 import { CreateQuizQuestoesDto } from './dto/create-quiz_questoes.dto.js';
 import { UpdateQuizQuestoesDto } from './dto/update-quiz_questoes.dto.js';
@@ -16,8 +15,8 @@ export class QuizQuestoesController {
   constructor(private readonly quizQuestoesService: QuizQuestoesService) {}
 
   @Post()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_QUESTOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cadastra um novo quiz' })
   @ApiCreatedResponse({ description: 'Quiz cadastrado com sucesso.' })
@@ -30,8 +29,8 @@ export class QuizQuestoesController {
   }
 
   @Get()
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR, tipo_perfil.MONITOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('VISUALIZAR_QUESTOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Lista quizzes com paginação e filtros' })
   @ApiOkResponse({ description: 'Lista todos os quizzes' })
@@ -42,8 +41,8 @@ export class QuizQuestoesController {
   }
 
   @Get(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR, tipo_perfil.MONITOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('VISUALIZAR_QUESTOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Consulta os detalhes de um quiz pelo ID' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do quiz' })
@@ -55,8 +54,8 @@ export class QuizQuestoesController {
   }
 
   @Patch(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_QUESTOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Atualiza dados de um quiz (Apenas Professores/Admins)' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do quiz' })
@@ -70,8 +69,8 @@ export class QuizQuestoesController {
   }
 
   @Delete(':id')
-  @UseGuards(AutenticacaoGuard, RolesGuard)
-  @Roles(tipo_perfil.ADMIN_PROFESSOR)
+  @UseGuards(AutenticacaoGuard, PermissoesGuard)
+  @Permissoes('GERENCIAR_QUESTOES')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Remove um quiz' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do quiz' })
