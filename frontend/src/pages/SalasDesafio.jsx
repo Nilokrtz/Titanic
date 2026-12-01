@@ -1,11 +1,13 @@
 import Navbar from "../components/navbar/Navbar.jsx";
+import Footer from "../components/footer/Footer.jsx";
 import data from "../../public/data.js";
 
 function SalasDesafio() {
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="flex min-h-screen flex-col bg-black">
       <Navbar boss={data.boss} />
+      <Footer questao={data.questao} />
     </div>
   );
 }
