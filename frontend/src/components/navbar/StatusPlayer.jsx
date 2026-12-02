@@ -2,7 +2,7 @@ function StatusPlayer(props) {
   const porcentagemVida = (props.vidaAtual / props.vidaMaxima) * 100
 
   return (
-    <div className="w-52 border-[3px] border-[#4c3e67] bg-[#171129] px-2.5 py-2 font-['Pixelify_Sans']">
+    <div className="w-52 h-22 border-[3px] border-[#4c3e67] bg-[#171129] px-2.5 py-2 font-['Pixelify_Sans']">
       <div className="flex items-center gap-2.5">
         <div className="shrink-0 border-2 border-[#ddb959] bg-[#231c36]">
           <img

@@ -26,6 +26,18 @@ const data = {
     vida_maxima: 100,
     moedas: 50,
     xp_atual: 40,
+    itens_mao: [
+      { nome: "Poção de Vida", imagem: "img/diego_esfinge.jpeg", valor_efeito: 30 },
+      { nome: "Poção de Vida", imagem: "img/diego_esfinge.jpeg", valor_efeito: 30 },
+    ],
+  },
+
+  sala: {
+    numero_sala: 316,
+    disciplina: "Back-end",
+    dano_base_erro: 10,
+    xp_recompensa: 100,
+    moedas_recompensa: 50,
   },
 };
 

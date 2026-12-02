@@ -1,5 +1,6 @@
 import BarraBoss from "./BarraBoss"
 import StatusPlayer from "./StatusPlayer"
+import StatusSala from "./StatusSala"
 
 function Navbar(props) {
   return (
@@ -16,7 +17,14 @@ function Navbar(props) {
         restantes={props.boss.restantes}
         total={props.boss.total}
       />
-      <div className="w-40 h-20 bg-white">componente Status Sala</div>
+      <StatusSala
+        numero={props.sala.numero_sala}
+        disciplina={props.sala.disciplina}
+        dano={props.sala.dano_base_erro}
+        xp={props.sala.xp_recompensa}
+        moedas={props.sala.moedas_recompensa}
+        itens={props.personagem.itens_mao}
+      />
     </nav>
   )
 }

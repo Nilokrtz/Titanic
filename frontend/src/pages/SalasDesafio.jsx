@@ -6,7 +6,7 @@ function SalasDesafio() {
 
   return (
     <div className="flex min-h-screen flex-col bg-black">
-      <Navbar personagem={data.personagem} boss={data.boss} />
+      <Navbar personagem={data.personagem} boss={data.boss} sala={data.sala} />
       <Footer questao={data.questao} />
     </div>
   );
