@@ -1,6 +1,8 @@
 const data = {
   boss: {
     nome: "EDUARDO, o monitor",
+    sprite: "img/diego_esfinge.jpeg",
+    fala: "Mostre que domina REST, estagiário...",
     restantes: 6,
     total: 10,
   },
@@ -20,6 +22,7 @@ const data = {
   personagem: {
     nome: "Gabriel",
     avatar: "img/diego_esfinge.jpeg", 
+    sprite: "img/diego_esfinge.jpeg",
     fraqueza: "Front-end",
     rank: "Estagiário",
     vida_atual: 50,
