@@ -45,8 +45,8 @@ const DADOS_INICIAIS = {
     },
     {
       id: 5,
-      nome: 'Diploma Lendário',
-      descricao: 'Item comemorativo desbloqueado apenas por conquista secreta',
+      nome: 'XXXXXXXXXXXX',
+      descricao: 'Item SUPREMO desbloqueado apenas por conquista secreta',
       tipo_efeito: 'EASTER_EGG',
       valor_efeito: 999,
       preco_moedas: 9999,
@@ -105,3 +105,4 @@ export function gerarProximoId(lista = []) {
 export function simularAtraso(ms = 150) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
