@@ -1,5 +1,5 @@
 import { ApiError, USE_MOCK, apiRequest, montarQuery } from './api.js';
-import { lerBancoMock, simularAtraso } from './mockStore.js';
+import { lerBancoMock, simularAtraso, salvarBancoMock, gerarProximoId, } from './mockStore.js';
 
 export async function listarItens ({
   page = 1,
@@ -59,4 +59,98 @@ const item = db.itens.find((entry) => entry.id === Number(id));
      throw new ApiError(404, 'Item nao encontrado.');
   }
   return item;
+}
+
+
+export async function criarItem(dados) {
+  if (!USE_MOCK) {
+    return apiRequest('/itens', {
+      method: 'POST',
+      body: dados,
+    });
+  }
+
+await simularAtraso();
+const db = lerBancoMock();
+const novoItem = {
+    id: gerarProximoId(db.itens ),
+    nome: dados.nome,
+    descricao: dados.descricao ?? '',
+    tipo_efeito: dados.tipo_efeito ?? '',
+    valor_efeito:
+      dados.valor_efeito !== undefined ? Number(dados.valor_efeito) : 0,
+    preco_moedas: Number(dados.preco_moedas),
+  };
+
+  db.itens.push(novoItem);
+   salvarBancoMock(db);
+  return novoItem;
+}
+
+export async function atualizarItem(id, dados ) {
+  if (!USE_MOCK) {
+    return apiRequest( `/itens/${id}`,  {
+       method: 'PUT',
+      body: dados,
+    });
+  }
+
+
+  await simularAtraso();
+  const db = lerBancoMock();
+  const indice = db.itens.findIndex((entry) => entry.id ===  Number(id));
+  if (indice === -1) {
+    throw new ApiError( 404, 'Item nao encontrado.' );
+  }
+
+const atualizado =  {
+    ...db.itens[indice],
+    ...dados,
+     ...(dados.valor_efeito !== undefined
+      ? { valor_efeito:  Number(dados.valor_efeito) }
+      : {}),
+    ...(dados.preco_moedas !== undefined
+      ? { preco_moedas: Number(dados.preco_moedas ) }
+      : {}),
+  };
+
+  db.itens[indice] = atualizado ;
+   salvarBancoMock(db);
+   return atualizado ;
+}
+
+export async function  removerItem(id) {
+  if (!USE_MOCK) {
+    return apiRequest(`/itens/${id}`, {
+      method: 'DELETE',
+    }); 
+  }
+
+await simularAtraso();
+  const db = lerBancoMock();
+ const itemId = Number(id);
+const indice = db.itens.findIndex((entry) => entry.id === itemId);
+
+  if (indice === -1) {
+     throw new ApiError(404, 'Item nao encontrado.');
+  }
+
+    if  (db.itens[indice].tipo_efeito  === 'EASTER_EGG') {
+    throw new ApiError(
+      400,
+       'Nao e possivel excluir um item lendario (Easter Egg) do catalogo.',
+    );
+  }
+
+  const emUso = db.inventario.some((inv) => inv.item_id === itemId);
+  if (emUso) {
+    throw new ApiError(
+      400,
+      'Nao e possivel excluir um item que ja esta no inventario de personagens.',
+    );
+  }
+
+  db.itens.splice(indice, 1);
+   salvarBancoMock(db);
+   return { mensagem: 'Item removido com sucesso.' };
 }
