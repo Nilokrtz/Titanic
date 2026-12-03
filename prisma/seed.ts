@@ -108,6 +108,50 @@ async function main(){
     },
   });
 
+  await prisma.especializacoes.upsert({
+    where: { nome: 'front_end' },
+    update: {},
+    create: {
+      nome: 'front_end',
+      descricao: 'Especialista em interfaces e experiência do usuário',
+      atributo_foco: 'front_end',
+      atributo_penalidade: 'back_end',
+    },
+  });
+
+  await prisma.especializacoes.upsert({
+    where: { nome: 'dados' },
+    update: {},
+    create: {
+      nome: 'dados',
+      descricao: 'Especialista em modelagem e consultas de dados',
+      atributo_foco: 'dados',
+      atributo_penalidade: 'front_end',
+    },
+  });
+
+  await prisma.especializacoes.upsert({
+    where: { nome: 'seguranca' },
+    update: {},
+    create: {
+      nome: 'seguranca',
+      descricao: 'Especialista em autenticação e proteção da aplicação',
+      atributo_foco: 'seguranca',
+      atributo_penalidade: 'dados',
+    },
+  });
+
+  await prisma.especializacoes.upsert({
+    where: { nome: 'ia' },
+    update: {},
+    create: {
+      nome: 'ia',
+      descricao: 'Especialista em modelos e automação inteligente',
+      atributo_foco: 'ia',
+      atributo_penalidade: 'seguranca',
+    },
+  });
+
   const rankEstagiario = await prisma.ranks.upsert({
     where: { nivel_acesso: 1 },
     update: {},
