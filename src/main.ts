@@ -22,6 +22,12 @@ const rotasMonitoradas = [
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  
+  app.enableCors({
+    origin: process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(',')
+      : ['http://localhost:5173'],
+  });
 
   app.use((requisicao: Request, resposta: Response, proximo: NextFunction) => {
     resposta.on('finish', () => {
