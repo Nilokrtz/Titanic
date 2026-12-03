@@ -1,9 +1,24 @@
 import Navbar from "../components/navbar/Navbar.jsx";
 import Footer from "../components/footer/Footer.jsx";
-import Personagem from "../components/personagens/Personagem.jsx";
+import Personagem from "../components/Personagem.jsx";
+import JumpscareCavalo from "../components/JumpscareCavalo.jsx";
+import { useState, useEffect } from "react";
 import data from "../../public/data.js";
 
 function SalasDesafio() {
+  const [mostrarCavalo, setMostrarCavalo] = useState(false);
+
+  useEffect(() => {
+    if (!data.sala.jumpscare) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setMostrarCavalo(true);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col bg-black">
@@ -23,6 +38,11 @@ function SalasDesafio() {
       </main>
 
       <Footer questao={data.questao} />
+
+      <JumpscareCavalo
+        aberto={mostrarCavalo}
+        onFechar={() => setMostrarCavalo(false)}
+      />
     </div>
   );
 }

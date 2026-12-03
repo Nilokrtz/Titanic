@@ -41,6 +41,7 @@ const data = {
     dano_base_erro: 10,
     xp_recompensa: 100,
     moedas_recompensa: 50,
+    jumpscare: true,
   },
 };
 
