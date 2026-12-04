@@ -12,11 +12,15 @@ export function AuthProvider({ children }) {
     const salvo = localStorage.getItem('usuario');
     return salvo ? JSON.parse(salvo) : null;
   });
+  const [carregando, setCarregando] = useState(true);
   const [erro, setErro ] = useState('');
+
+  console.log('usuario no contexto', usuario);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
     if (!token) {
+      setCarregando(false);
       return;
     }
 
@@ -27,9 +31,13 @@ export function AuthProvider({ children }) {
       })
       .catch(() => {
         limparSessao();
+        localStorage.removeItem('usuario');
         setUsuario(null);
+      })
+      .finally(() => {
+         setCarregando(false);
       });
-  });
+  }, []);
 
   async function login(email, senha) {
     const resposta = await fazerLogin(email, senha);
@@ -48,6 +56,7 @@ export function AuthProvider({ children }) {
   const valor = {
     usuario,
     setUsuario,
+    carregando,
      login,
     logout,
   };
