@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router'
 import { AuthProvider } from './components/contexts/AuthContext.jsx'
+import ProtectedRoute from './components/layout/ProtectedRoute.jsx'
+import AppLayout from './components/layout/AppLayout.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
 
 function App() {
@@ -7,7 +9,16 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/salas" element={<SalasDesafio />} />
+          <Route
+            path="/salas"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <SalasDesafio />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
