@@ -1,19 +1,47 @@
-import { createContext, useContext, useState } from 'react';
-import { fazerLogin, limparSessao } from '../../services/authService.js';
+import { createContext, useContext, useEffect, useState } from 'react';
+import {
+  buscarMe,
+  fazerLogin,
+  limparSessao,
+  } from '../../services/authService.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [usuario, setUsuario] = useState(null);
+  const [usuario, setUsuario] = useState(() => {
+    const salvo = localStorage.getItem('usuario');
+    return salvo ? JSON.parse(salvo) : null;
+  });
   const [erro, setErro ] = useState('');
+
+  useEffect(() => {
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      return;
+    }
+
+    buscarMe()
+      .then((dados) => {
+        setUsuario(dados);
+        localStorage.setItem('usuario', JSON.stringify(dados));
+      })
+      .catch(() => {
+        limparSessao();
+        setUsuario(null);
+      });
+  });
 
   async function login(email, senha) {
     const resposta = await fazerLogin(email, senha);
+    const dados = await buscarMe();
+    setUsuario(dados);
+    localStorage.setItem('usuario', JSON.stringify(dados));
      return resposta;
   }
 
   function logout() {
     limparSessao();
+    localStorage.removeItem('usuario');
     setUsuario(null);
   }
 
