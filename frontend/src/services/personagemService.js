@@ -1,6 +1,6 @@
-import api from "./axiosConfig.js";
+import { apiRequest } from "./api.js";
 
 export async function buscarMeuPersonagem() {
-  const resposta = await api.get("/personagens/me");
-  return resposta.data.items[0];
+  const resposta = await apiRequest("/personagens/me");
+  return resposta.items[0];
 }
