@@ -1,5 +1,58 @@
-import { apiRequest } from "./api.js";
+import { ApiError, USE_MOCK, apiRequest, montarQuery } from "./api.js";
+import { lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
+
+const SALAS_INICIAIS = [
+  { id: 1, numero_sala: 316, nome: "Sala - Back-end", chefe_nome: "Sildenir", materia_foco: "back_end", xp_recompensa: 100, moedas_recompensa: 50, dano_base_erro: 10, rank_minimo_id: 1, boss_final: false },
+  { id: 2, numero_sala: 317, nome: "Sala - Segurança", chefe_nome: "Emilio", materia_foco: "seguranca", xp_recompensa: 50, moedas_recompensa: 50, dano_base_erro: 15, rank_minimo_id: 2, boss_final: false },
+  { id: 3, numero_sala: 318, nome: "Sala - Front-end", chefe_nome: "Eduardo", materia_foco: "front_end", xp_recompensa: 100, moedas_recompensa: 60, dano_base_erro: 15, rank_minimo_id: 2, boss_final: false },
+  { id: 4, numero_sala: 319, nome: "Sala - Dados", chefe_nome: "Eevee", materia_foco: "dados", xp_recompensa: 120, moedas_recompensa: 70, dano_base_erro: 20, rank_minimo_id: 3, boss_final: false },
+  { id: 5, numero_sala: 320, nome: "Sala - IA", chefe_nome: "Gabriel", materia_foco: "ia", xp_recompensa: 150, moedas_recompensa: 80, dano_base_erro: 20, rank_minimo_id: 3, boss_final: false },
+  { id: 6, numero_sala: 321, nome: "Sala - Lógica", chefe_nome: "Cavalo", materia_foco: "logica", xp_recompensa: 180, moedas_recompensa: 90, dano_base_erro: 25, rank_minimo_id: 4, boss_final: false },
+  { id: 7, numero_sala: 322, nome: "Sala do Boss Final", chefe_nome: "Diego", materia_foco: "logica", xp_recompensa: 300, moedas_recompensa: 150, dano_base_erro: 30, rank_minimo_id: 4, boss_final: true },
+];
+
+function lerBancoComSalas() {
+  const db = lerBancoMock();
+
+  if (!db.salas) {
+    db.salas = SALAS_INICIAIS;
+    salvarBancoMock(db);
+  }
+
+  return db;
+}
+
+export async function listarSalas({ page = 1, limit = 10 } = {}) {
+  if (!USE_MOCK) {
+    const query = montarQuery({ page, limit });
+    return apiRequest("/salas" + query);
+  }
+
+  await simularAtraso();
+  const db = lerBancoComSalas();
+
+  const inicio = (page - 1) * limit;
+
+  return {
+    items: db.salas.slice(inicio, inicio + limit),
+    page: page,
+    limit: limit,
+    total: db.salas.length,
+  };
+}
 
 export async function buscarSala(id) {
-  return apiRequest("/salas/" + id);
+  if (!USE_MOCK) {
+    return apiRequest("/salas/" + id);
+  }
+
+  await simularAtraso();
+  const db = lerBancoComSalas();
+  const sala = db.salas.find((cadaSala) => cadaSala.id === Number(id));
+
+  if (!sala) {
+    throw new ApiError(404, "Sala não encontrada.");
+  }
+
+  return sala;
 }
