@@ -1,17 +1,22 @@
+import "../css/jumpscare.css";
+
 function JumpscareCavalo(props) {
-  if (!props.aberto) {
+  if (!props.pulando) {
     return null
   }
 
+  function terminou(evento) {
+    if (evento.animationName === "cavalo-andar") {
+      props.onChegou()
+    }
+  }
+
   return (
-    <div
-      onClick={props.onFechar}
-      className="fixed inset-0 z-50 flex cursor-pointer items-end justify-start p-72"
-    >
+    <div className="cavalo-andando absolute bottom-2" onAnimationEnd={terminou}>
       <img
-        src="/img/cavalo.png"
+        src={props.sprite}
         alt="Cavalo"
-        className="h-20 animate-in zoom-in-50 duration-150"
+        className="cavalo-pulando h-64"
       />
     </div>
   )

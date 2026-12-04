@@ -1,0 +1,34 @@
+@keyframes cavalo-andar {
+  0% {
+    right: 100%;
+  }
+  99.99% {
+    right: 6rem;
+  }
+  100% {
+    right: 6rem;
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes cavalo-pular {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(-25vh);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.cavalo-andando {
+  animation: cavalo-andar 1.6s linear forwards;
+}
+
+.cavalo-pulando {
+  animation: cavalo-pular 1.6s forwards;
+}
