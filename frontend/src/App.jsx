@@ -5,6 +5,7 @@ import AppLayout from './components/layout/AppLayout.jsx'
 import Titulo from './pages/Titulo.jsx'
 import Hub from './pages/Hub.jsx'
 import Login from './pages/Login.jsx'
+import Cadastro from './pages/Cadastro.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
 import AdminPersonagens from './pages/AdminPersonagens.jsx'
 
@@ -15,6 +16,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Titulo />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/cadastro" element={<Cadastro />} />
           <Route
             path="/hub"
             element={
