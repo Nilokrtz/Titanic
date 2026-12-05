@@ -3,6 +3,7 @@ import { AuthProvider } from './components/contexts/AuthContext.jsx'
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx'
 import AppLayout from './components/layout/AppLayout.jsx'
 import Titulo from './pages/Titulo.jsx'
+import Hub from './pages/Hub.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
 
 function App() {
@@ -11,6 +12,16 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Titulo />} />
+          <Route
+            path="/hub"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Hub />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/salas"
             element={
