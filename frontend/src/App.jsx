@@ -13,6 +13,7 @@ import AdminPerfis from './pages/AdminPerfis.jsx'
 import AdminCassino from './pages/AdminCassino.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
 import AdminPersonagens from './pages/AdminPersonagens.jsx'
+import AdminDisciplinas from './pages/AdminDisciplinas.jsx'
 
 function App() {
   return (
@@ -89,6 +90,16 @@ function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <AdminPersonagens />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/disciplinas"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminDisciplinas />
                 </AppLayout>
               </ProtectedRoute>
             }
