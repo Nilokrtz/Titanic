@@ -6,6 +6,7 @@ import Titulo from './pages/Titulo.jsx'
 import Hub from './pages/Hub.jsx'
 import Login from './pages/Login.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
+import AdminPersonagens from './pages/AdminPersonagens.jsx'
 
 function App() {
   return (
@@ -30,6 +31,16 @@ function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <SalasDesafio />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/personagens"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminPersonagens />
                 </AppLayout>
               </ProtectedRoute>
             }
