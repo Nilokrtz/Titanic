@@ -1,4 +1,4 @@
-import { ApiError, USE_MOCK, apiRequest } from "./api.js";
+import { ApiError, USE_MOCK, apiRequest, montarQuery } from "./api.js";
 import { gerarProximoId, salvarBancoMock, simularAtraso } from "./mockStore.js";
 import { lerBancoComQuestoes } from "./questaoService.js";
 import { lerBancoComSalas } from "./salaService.js";
@@ -142,4 +142,48 @@ export async function responderQuestao(tentativaId, questaoId, letra) {
     questao_atual_id: tentativa.questao_atual_id,
     acertos: tentativa.acertos,
   };
+}
+
+export async function listarTentativas({ page = 1, limit = 10, sala_id, personagem_id, status } = {}) {
+  if (!USE_MOCK) {
+    const query = montarQuery({ page, limit, sala_id, personagem_id, status });
+    return apiRequest("/tentativas" + query);
+  }
+
+  await simularAtraso();
+  const db = lerBancoComTentativas();
+
+  let lista = [...db.tentativas].reverse();
+
+  if (sala_id) {
+    lista = lista.filter((tentativa) => tentativa.sala_id === Number(sala_id));
+  }
+
+  if (personagem_id) {
+    lista = lista.filter((tentativa) => tentativa.personagem_id === Number(personagem_id));
+  }
+
+  if (status) {
+    lista = lista.filter((tentativa) => tentativa.status === status);
+  }
+
+  const inicio = (page - 1) * limit;
+
+  return {
+    items: lista.slice(inicio, inicio + limit).map((tentativa) => tentativaCompleta(db, tentativa)),
+    page: page,
+    limit: limit,
+    total: lista.length,
+  };
+}
+
+export async function buscarTentativa(id) {
+  if (!USE_MOCK) {
+    return apiRequest("/tentativas/" + id);
+  }
+
+  await simularAtraso();
+  const db = lerBancoComTentativas();
+
+  return tentativaCompleta(db, acharTentativa(db, id));
 }
