@@ -23,3 +23,12 @@ export async function atualizarOpcao(id, dados) {
 export async function removerOpcao(id) {
    return apiRequest(`/cassino/${id}`, { method: 'DELETE' });
 }
+
+export async function apostarCassino(personagemId, valorAposta = 20) {
+  return apiRequest(`/cassino/apostar/${personagemId}`, {
+    method: 'POST',
+    body: {
+      valor_aposta: Number(valorAposta),
+    },
+  });
+}
