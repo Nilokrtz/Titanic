@@ -1,0 +1,175 @@
+{
+  "personagem": "batgirl",
+  "quadro_parado": {
+    "w": 78,
+    "h": 97
+  },
+  "ancora_pes": {
+    "x": 39,
+    "y": 94
+  },
+  "poses": {
+    "frente": "frente.png",
+    "costas": "costas.png",
+    "direita": "lado_direita.png",
+    "esquerda": "lado_esquerda.png"
+  },
+  "animacoes": {
+    "andar_direita": {
+      "arquivo": "andar_direita.png",
+      "quadro_w": 78,
+      "quadro_h": 97,
+      "quadros": 4,
+      "duracao_ms": [
+        150,
+        120,
+        150,
+        120
+      ],
+      "loop": true
+    },
+    "andar_esquerda": {
+      "arquivo": "andar_esquerda.png",
+      "quadro_w": 78,
+      "quadro_h": 97,
+      "quadros": 4,
+      "duracao_ms": [
+        150,
+        120,
+        150,
+        120
+      ],
+      "loop": true
+    },
+    "andar_frente": {
+      "arquivo": "andar_frente.png",
+      "quadro_w": 78,
+      "quadro_h": 97,
+      "quadros": 2,
+      "duracao_ms": [
+        180,
+        180
+      ],
+      "loop": true
+    },
+    "andar_costas": {
+      "arquivo": "andar_costas.png",
+      "quadro_w": 78,
+      "quadro_h": 97,
+      "quadros": 2,
+      "duracao_ms": [
+        180,
+        180
+      ],
+      "loop": true
+    },
+    "ataque_direita": {
+      "arquivo": "ataque_direita.png",
+      "quadro_w": 122,
+      "quadro_h": 97,
+      "quadros": 8,
+      "duracao_ms": [
+        110,
+        110,
+        70,
+        70,
+        90,
+        110,
+        100,
+        120
+      ],
+      "loop": false,
+      "obs": "quadro mais largo: +44px a direita (o personagem fica nos primeiros 78px)"
+    },
+    "ataque_esquerda": {
+      "arquivo": "ataque_esquerda.png",
+      "quadro_w": 122,
+      "quadro_h": 97,
+      "quadros": 8,
+      "duracao_ms": [
+        110,
+        110,
+        70,
+        70,
+        90,
+        110,
+        100,
+        120
+      ],
+      "loop": false,
+      "obs": "quadro mais largo: +44px a esquerda (o personagem fica nos ultimos 78px)"
+    },
+    "ataque_batarangue_direita": {
+      "arquivo": "ataque_batarangue_direita.png",
+      "quadro_w": 122,
+      "quadro_h": 97,
+      "quadros": 10,
+      "duracao_ms": [
+        110,
+        90,
+        90,
+        60,
+        60,
+        60,
+        60,
+        100,
+        100,
+        120
+      ],
+      "loop": false,
+      "obs": "quadro mais largo: +44px a direita (o personagem fica nos primeiros 78px)"
+    },
+    "ataque_batarangue_esquerda": {
+      "arquivo": "ataque_batarangue_esquerda.png",
+      "quadro_w": 122,
+      "quadro_h": 97,
+      "quadros": 10,
+      "duracao_ms": [
+        110,
+        90,
+        90,
+        60,
+        60,
+        60,
+        60,
+        100,
+        100,
+        120
+      ],
+      "loop": false,
+      "obs": "quadro mais largo: +44px a esquerda (o personagem fica nos ultimos 78px)"
+    },
+    "hit_direita": {
+      "arquivo": "hit_direita.png",
+      "quadro_w": 78,
+      "quadro_h": 97,
+      "quadros": 7,
+      "duracao_ms": [
+        60,
+        60,
+        90,
+        90,
+        100,
+        90,
+        120
+      ],
+      "loop": false
+    },
+    "hit_esquerda": {
+      "arquivo": "hit_esquerda.png",
+      "quadro_w": 78,
+      "quadro_h": 97,
+      "quadros": 7,
+      "duracao_ms": [
+        60,
+        60,
+        90,
+        90,
+        100,
+        90,
+        120
+      ],
+      "loop": false
+    }
+  }
+}
