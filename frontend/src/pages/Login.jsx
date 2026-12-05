@@ -26,6 +26,7 @@ function Login() {
         status: e.status || 500,
         mensagem: 'E-mail ou senha invalidos',
       });
+    } finally {
        setCarregando(false);
     }
   }
