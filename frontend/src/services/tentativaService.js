@@ -187,3 +187,33 @@ export async function buscarTentativa(id) {
 
   return tentativaCompleta(db, acharTentativa(db, id));
 }
+
+export async function atualizarTentativa(id, dados) {
+  if (!USE_MOCK) {
+    return apiRequest("/tentativas/" + id, { method: "PATCH", body: dados });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComTentativas();
+  const tentativa = acharTentativa(db, id);
+
+  Object.assign(tentativa, dados);
+  salvarBancoMock(db);
+
+  return tentativaCompleta(db, tentativa);
+}
+
+export async function removerTentativa(id) {
+  if (!USE_MOCK) {
+    return apiRequest("/tentativas/" + id, { method: "DELETE" });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComTentativas();
+  const tentativa = acharTentativa(db, id);
+
+  db.tentativas = db.tentativas.filter((cadaTentativa) => cadaTentativa.id !== tentativa.id);
+  salvarBancoMock(db);
+
+  return { mensagem: "Tentativa de sala removida com sucesso." };
+}
