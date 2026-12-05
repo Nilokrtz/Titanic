@@ -15,8 +15,6 @@ export function AuthProvider({ children }) {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro ] = useState('');
 
-  console.log('usuario no contexto', usuario);
-
   useEffect(() => {
     const token = localStorage.getItem('access_token');
     if (!token) {
