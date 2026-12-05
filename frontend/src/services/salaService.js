@@ -91,3 +91,50 @@ export async function criarSala(dados) {
 
   return novaSala;
 }
+
+export async function atualizarSala(id, dados) {
+  if (!USE_MOCK) {
+    return apiRequest("/salas/" + id, { method: "PATCH", body: dados });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComSalas();
+  const sala = db.salas.find((cadaSala) => cadaSala.id === Number(id));
+
+  if (!sala) {
+    throw new ApiError(404, "Sala de desafio não foi encontrada");
+  }
+
+  const repetida = db.salas.find((outra) => outra.numero_sala === dados.numero_sala && outra.id !== sala.id);
+  if (repetida) {
+    throw new ApiError(400, "Essa sala já está cadastrada em outra sala.");
+  }
+
+  Object.assign(sala, dados);
+  salvarBancoMock(db);
+
+  return sala;
+}
+
+export async function removerSala(id) {
+  if (!USE_MOCK) {
+    return apiRequest("/salas/" + id, { method: "DELETE" });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComSalas();
+  const sala = db.salas.find((cadaSala) => cadaSala.id === Number(id));
+
+  if (!sala) {
+    throw new ApiError(404, "Sala de desafio não foi encontrada");
+  }
+
+  db.salas = db.salas.filter((cadaSala) => cadaSala.id !== sala.id);
+
+  if (db.questoes) {
+    db.questoes = db.questoes.filter((questao) => questao.sala_id !== sala.id);
+  }
+  salvarBancoMock(db);
+
+  return { mensagem: "Sala de desafio removida com sucesso." };
+}
