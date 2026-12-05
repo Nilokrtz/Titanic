@@ -1,0 +1,63 @@
+.fonte-pixel {
+  font-family: 'Press Start 2P', monospace;
+  letter-spacing: 0.08em;
+  line-height: 1.8;
+}
+
+.tela-fundo {
+  background-color: #1a1430;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.caixa-hud {
+  background-color: rgba(26, 20, 48, 0.92);
+  border: 3px solid #6d5fa3;
+  box-shadow: 0 0 0 3px #1a1430;
+}
+
+.borda-dourada {
+  border: 3px solid #e8b964;
+}
+
+.campo-pixel {
+  background-color: #120d24;
+  border: 3px solid #6d5fa3;
+  color: #f5f0e6;
+  outline: none;
+}
+
+.campo-pixel:focus {
+  border-color: #e8b964;
+}
+
+.botao-pixel {
+  background-color: #e8b964;
+  color: #1a1430;
+  border: none;
+  box-shadow: 0 4px 0 #a37c33;
+}
+
+.botao-pixel:hover {
+  background-color: #f2c877;
+}
+
+.botao-pixel:active {
+  box-shadow: 0 2px 0 #a37c33;
+  transform: translateY(2px);
+}
+
+.botao-pixel:disabled {
+  background-color: #6b6378;
+  box-shadow: 0 4px 0 #3d3847;
+  cursor: not-allowed;
+}
+
+.tecla-badge {
+  background-color: #f5f0e6;
+  color: #1a1430;
+  padding: 2px 6px;
+  border: 2px solid #1a1430;
+}
