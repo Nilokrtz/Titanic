@@ -1,5 +1,5 @@
 import { ApiError, USE_MOCK, apiRequest } from "./api.js";
-import {lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
+import {montarQuery, lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
 
 const QUESTOES_INICIAIS = [
   { id: 1, sala_id: 1, topico_atributo: "back_end", enunciado: "Qual método HTTP é utilizado para criação de novos recursos?", opcao_a: "GET", opcao_b: "POST", opcao_c: "PUT", opcao_d: "DELETE", resposta_correta: "B", dica_texto: "É o método que o cadastro usa." },
@@ -52,5 +52,48 @@ export async function buscarQuestao(id) {
     opcao_c: questao.opcao_c,
     opcao_d: questao.opcao_d,
     dica_texto: questao.dica_texto,
+  };
+}
+
+function questaoComSala(db, questao) {
+  let sala = null;
+
+  if (db.salas) {
+    sala = db.salas.find((cadaSala) => cadaSala.id === questao.sala_id);
+  }
+
+  return { ...questao, salas_desafio: sala };
+}
+
+export async function listarQuestoes({ page = 1, limit = 10, sala_id, topico_questao, enunciado } = {}) {
+  if (!USE_MOCK) {
+    const query = montarQuery({ page, limit, sala_id, topico_questao, enunciado });
+    return apiRequest("/questoes" + query);
+  }
+
+  await simularAtraso();
+  const db = lerBancoComQuestoes();
+
+  let lista = db.questoes;
+
+  if (sala_id) {
+    lista = lista.filter((questao) => questao.sala_id === Number(sala_id));
+  }
+
+  if (topico_questao) {
+    lista = lista.filter((questao) => questao.topico_atributo === topico_questao);
+  }
+
+  if (enunciado) {
+    lista = lista.filter((questao) => questao.enunciado.toLowerCase().includes(enunciado.toLowerCase()));
+  }
+
+  const inicio = (page - 1) * limit;
+
+  return {
+    items: lista.slice(inicio, inicio + limit).map((questao) => questaoComSala(db, questao)),
+    page: page,
+    limit: limit,
+    total: lista.length,
   };
 }
