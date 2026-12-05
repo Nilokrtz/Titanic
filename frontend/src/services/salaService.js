@@ -1,5 +1,6 @@
 import { ApiError, USE_MOCK, apiRequest, montarQuery } from "./api.js";
 import { lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
+import { lerBancoComQuestoes } from "./questaoService.js";
 
 const SALAS_INICIAIS = [
   { id: 1, numero_sala: 316, nome: "Sala - Back-end", chefe_nome: "Sildenir", materia_foco: "back_end", xp_recompensa: 100, moedas_recompensa: 50, dano_base_erro: 10, rank_minimo_id: 1, boss_final: false },
@@ -11,7 +12,7 @@ const SALAS_INICIAIS = [
   { id: 7, numero_sala: 322, nome: "Sala do Boss Final", chefe_nome: "Diego", materia_foco: "logica", xp_recompensa: 300, moedas_recompensa: 150, dano_base_erro: 30, rank_minimo_id: 4, boss_final: true },
 ];
 
-function lerBancoComSalas() {
+export function lerBancoComSalas() {
   const db = lerBancoMock();
 
   if (!db.salas) {
@@ -22,22 +23,34 @@ function lerBancoComSalas() {
   return db;
 }
 
-export async function listarSalas({ page = 1, limit = 10 } = {}) {
+export async function listarSalas({ page = 1, limit = 10, nome, materia_foco } = {}) {
   if (!USE_MOCK) {
-    const query = montarQuery({ page, limit });
+    const query = montarQuery({ page, limit, nome, materia_foco });
     return apiRequest("/salas" + query);
   }
 
   await simularAtraso();
   const db = lerBancoComSalas();
 
+  let lista = db.salas;
+
+  if (nome) {
+    lista = lista.filter((sala) => sala.nome.toLowerCase().includes(nome.toLowerCase()));
+  }
+
+  if (materia_foco) {
+    lista = lista.filter((sala) => sala.materia_foco === materia_foco);
+  }
+
+  lista = [...lista].sort((a, b) => a.numero_sala - b.numero_sala);
+
   const inicio = (page - 1) * limit;
 
   return {
-    items: db.salas.slice(inicio, inicio + limit),
+    items: lista.slice(inicio, inicio + limit),
     page: page,
     limit: limit,
-    total: db.salas.length,
+    total: lista.length,
   };
 }
 
@@ -54,5 +67,7 @@ export async function buscarSala(id) {
     throw new ApiError(404, "Sala não encontrada.");
   }
 
-  return sala;
+  const questoes = lerBancoComQuestoes().questoes.filter((questao) => questao.sala_id === sala.id);
+
+  return { ...sala, _count: { quiz_questoes: questoes.length } };
 }
