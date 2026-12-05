@@ -1,16 +1,34 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import { registrar } from '../services/authService.js';
 import { sortearFundo } from '../fundos.js';
 
 function Cadastro() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [confirmaSenha, setConfirmaSenha] = useState('');
+  const [erro, setErro] = useState(null);
   const [carregando, setCarregando] = useState(false);
+  const navigate = useNavigate();
   const fundo = sortearFundo();
 
-  function handleSubmit(evento) {
+  async function handleSubmit(evento) {
     evento.preventDefault();
+
+    setErro(null);
+    setCarregando(true);
+
+    try {
+      await registrar(email, senha);
+      navigate('/login');
+    } catch (e) {
+      setErro({
+        status: e.status || 500,
+        mensagem: 'Nao foi possivel criar a conta',
+      });
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -69,8 +87,19 @@ function Cadastro() {
           />
         </div>
 
-        <button type="submit" className="botao-pixel mt-1 py-4 text-sm">
-          CRIAR CONTA
+        {erro ? (
+          <div className="flex items-center gap-3 border-[3px] border-[#e5484d] bg-[#2a1216] px-3 py-3">
+            <span className="text-xs text-[#e5484d]">{erro.status}</span>
+            <span className="text-[10px] text-[#f5c2c5]">{erro.mensagem}</span>
+          </div>
+        ) : null}
+
+        <button
+          type="submit"
+          disabled={carregando}
+          className="botao-pixel mt-1 py-4 text-sm"
+        >
+          {carregando ? 'CRIANDO...' : 'CRIAR CONTA'}
         </button>
 
         <p className="text-[10px] text-[#b8b0cc]">
