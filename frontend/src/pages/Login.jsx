@@ -6,6 +6,7 @@ import { sortearFundo } from '../fundos.js';
 function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [erro, setErro] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -14,9 +15,19 @@ function Login() {
   async function handleSubmit(evento) {
     evento.preventDefault();
 
+    setErro(null);
     setCarregando(true);
-    await login(email, senha);
-    navigate('/salas');
+
+    try {
+      await login(email, senha);
+      navigate('/salas');
+    } catch (e) {
+      setErro({
+        status: e.status || 500,
+        mensagem: 'E-mail ou senha invalidos',
+      });
+       setCarregando(false);
+    }
   }
 
   return (
@@ -66,6 +77,13 @@ function Login() {
         >
           {carregando ? 'ENTRANDO...' : 'ENTRAR'}
         </button>
+
+        {erro ? (
+          <div className="flex items-center gap-3 border-[3px] border-[#e5484d] bg-[#2a1216] px-3 py-3">
+            <span className="text-xs text-[#e5484d]">{erro.status}</span>
+            <span className="text-[10px] text-[#f5c2c5]">{erro.mensagem}</span>
+          </div>
+        ) : null}
 
         <p className="text-[10px] text-[#b8b0cc]">
           Ainda nao tem conta?{' '}
