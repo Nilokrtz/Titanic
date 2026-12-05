@@ -16,6 +16,12 @@ function Cadastro() {
     evento.preventDefault();
 
     setErro(null);
+
+    if (senha !== confirmaSenha) {
+      setErro({ status: 400, mensagem: 'As senhas nao sao iguais' });
+      return;
+    }
+
     setCarregando(true);
 
     try {
