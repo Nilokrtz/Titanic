@@ -4,7 +4,7 @@ import { alterarSenha } from '../services/authService.js';
 import { sortearFundo } from '../fundos.js';
 
 function Configuracoes() {
-  const { usuario } = useAuth();
+  const { usuario, logout } = useAuth();
   const [volume, setVolume] = useState(() => {
     const salvo = localStorage.getItem('volume');
     return salvo ? Number(salvo) : 50;
@@ -118,11 +118,11 @@ function Configuracoes() {
       <div className="caixa-hud flex w-full max-w-2xl flex-col gap-4 px-6 py-6">
         <h2 className="text-sm text-[#e8b964]">SESSAO</h2>
 
-        <p class="text-[10px] text-[#b8b0cc]">
+        <p className="text-[10px] text-[#b8b0cc]">
           Sair da conta neste navegador.
         </p>
 
-        <button className="botao-pixel py-4 text-sm">
+        <button onClick={logout} className="botao-pixel py-4 text-sm">
           SAIR DA CONTA
         </button>
       </div>

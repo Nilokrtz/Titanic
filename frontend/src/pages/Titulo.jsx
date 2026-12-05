@@ -26,7 +26,7 @@ function Titulo() {
           EM BUSCA DO 200 OK
         </p>
 
-        <p class="max-w-lg text-center text-[10px] text-[#b8b0cc]">
+        <p className="max-w-lg text-center text-[10px] text-[#b8b0cc]">
           RPG academico - responda os desafios, sobreviva aos bosses e
           conquiste o diploma
         </p>
@@ -52,7 +52,7 @@ function Titulo() {
         {usuario ? (
           <button
             onClick={logout}
-            class="flex items-center gap-3 px-2 py-3 text-left text-sm text-[#b8b0cc] hover:bg-[#6d5fa3]/40"
+            className="flex items-center gap-3 px-2 py-3 text-left text-sm text-[#b8b0cc] hover:bg-[#6d5fa3]/40"
           >
             <span className="opacity-0">&#9654;</span>
             SAIR
