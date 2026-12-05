@@ -122,25 +122,29 @@ function SelecaoClasse() {
             onClick={() => setEscolhida(item)}
             className={
               escolhida && escolhida.id === item.id
-                ? 'caixa-hud borda-dourada flex flex-1 flex-col px-4 py-5 text-left'
-                : 'caixa-hud flex flex-1 flex-col px-4 py-5 text-left hover:border-[#e8b964]'
+                ? 'caixa-hud borda-dourada relative flex h-[480px] flex-1 overflow-hidden text-left'
+                : 'caixa-hud relative flex h-[480px] flex-1 overflow-hidden text-left hover:border-[#e8b964]'
             }
           >
-            <span className="text-sm text-[#e8b964]">{item.nome}</span>
+            <img
+              src={`/sprites/${item.nome}/frente.png`}
+              alt={item.nome}
+              className="absolute bottom-0 left-1/2 h-[430px] -translate-x-1/2 [image-rendering:pixelated]"
+            />
 
-            <span className="flex min-h-[210px] flex-1 items-center justify-center">
-              <img
-                src={`/sprites/${item.nome}/frente.png`}
-                alt={item.nome}
-                className="h-[200px] [image-rendering:pixelated]"
-              />
+            <span className="absolute left-0 top-0 w-full bg-gradient-to-b from-[#1a1430] to-transparent px-4 pb-6 pt-4">
+              <span className="text-sm text-[#e8b964]">{item.nome}</span>
             </span>
 
-            <span className="text-[10px] text-[#b8b0cc]">{item.descricao}</span>
+            <span className="absolute bottom-0 left-0 flex w-full flex-col gap-1 bg-gradient-to-t from-[#1a1430] via-[#1a1430]/90 to-transparent px-4 pb-4 pt-10">
+              <span className="text-[10px] text-[#b8b0cc]">{item.descricao}</span>
 
-            <span className="mt-3 flex flex-col gap-1 text-[10px]">
-              <span className="text-[#7ee787]">FOCO: {item.atributo_foco}</span>
-              <span className="text-[#e5484d]">FRAQUEZA: {item.atributo_penalidade}</span>
+              <span className="mt-2 flex flex-col gap-1 text-[10px]">
+                <span className="text-[#7ee787]">FOCO: {item.atributo_foco}</span>
+                <span className="text-[#e5484d]">
+                  FRAQUEZA: {item.atributo_penalidade}
+                </span>
+              </span>
             </span>
           </button>
         ))}
