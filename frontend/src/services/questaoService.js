@@ -149,3 +149,22 @@ export async function atualizarQuestao(id, dados) {
 
   return questao;
 }
+
+export async function removerQuestao(id) {
+  if (!USE_MOCK) {
+    return apiRequest("/questoes/" + id, { method: "DELETE" });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComQuestoes();
+  const questao = db.questoes.find((cadaQuestao) => cadaQuestao.id === Number(id));
+
+  if (!questao) {
+    throw new ApiError(404, "Questão não encontrada.");
+  }
+
+  db.questoes = db.questoes.filter((cadaQuestao) => cadaQuestao.id !== questao.id);
+  salvarBancoMock(db);
+
+  return { mensagem: "Quiz removido com sucesso." };
+}
