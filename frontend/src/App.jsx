@@ -7,6 +7,7 @@ import Hub from './pages/Hub.jsx'
 import Login from './pages/Login.jsx'
 import Cadastro from './pages/Cadastro.jsx'
 import SelecaoClasse from './pages/SelecaoClasse.jsx'
+import Configuracoes from './pages/Configuracoes.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
 import AdminPersonagens from './pages/AdminPersonagens.jsx'
 
@@ -19,6 +20,16 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
           <Route path="/selecao-classe" element={<SelecaoClasse />} />
+          <Route
+            path="/configuracoes"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Configuracoes />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/hub"
             element={
