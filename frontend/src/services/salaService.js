@@ -1,5 +1,5 @@
 import { ApiError, USE_MOCK, apiRequest, montarQuery } from "./api.js";
-import { lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
+import { gerarProximoId, lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
 import { lerBancoComQuestoes } from "./questaoService.js";
 
 const SALAS_INICIAIS = [
@@ -70,4 +70,24 @@ export async function buscarSala(id) {
   const questoes = lerBancoComQuestoes().questoes.filter((questao) => questao.sala_id === sala.id);
 
   return { ...sala, _count: { quiz_questoes: questoes.length } };
+}
+
+export async function criarSala(dados) {
+  if (!USE_MOCK) {
+    return apiRequest("/salas", { method: "POST", body: dados });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComSalas();
+
+  const repetida = db.salas.find((sala) => sala.numero_sala === dados.numero_sala);
+  if (repetida) {
+    throw new ApiError(400, "A sala já está cadastrada.");
+  }
+
+  const novaSala = { id: gerarProximoId(db.salas), boss_final: false, ...dados };
+  db.salas.push(novaSala);
+  salvarBancoMock(db);
+
+  return novaSala;
 }
