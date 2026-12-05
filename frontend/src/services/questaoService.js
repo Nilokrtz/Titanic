@@ -129,3 +129,23 @@ export async function criarQuestao(dados) {
 
   return novaQuestao;
 }
+
+export async function atualizarQuestao(id, dados) {
+  if (!USE_MOCK) {
+    return apiRequest("/questoes/" + id, { method: "PATCH", body: dados });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComQuestoes();
+  const questao = db.questoes.find((cadaQuestao) => cadaQuestao.id === Number(id));
+
+  if (!questao) {
+    throw new ApiError(404, "Questão não encontrada.");
+  }
+
+  verificarSala(db, dados.sala_id);
+  Object.assign(questao, dadosParaBanco(dados));
+  salvarBancoMock(db);
+
+  return questao;
+}
