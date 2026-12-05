@@ -8,6 +8,7 @@ import Login from './pages/Login.jsx'
 import Cadastro from './pages/Cadastro.jsx'
 import SelecaoClasse from './pages/SelecaoClasse.jsx'
 import Configuracoes from './pages/Configuracoes.jsx'
+import AdminUsuarios from './pages/AdminUsuarios.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
 import AdminPersonagens from './pages/AdminPersonagens.jsx'
 
@@ -20,6 +21,16 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
           <Route path="/selecao-classe" element={<SelecaoClasse />} />
+          <Route
+            path="/admin/usuarios"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminUsuarios />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/configuracoes"
             element={
