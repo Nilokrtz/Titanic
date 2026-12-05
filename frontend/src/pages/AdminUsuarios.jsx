@@ -54,7 +54,7 @@ function AdminUsuarios() {
     } catch (e) {
       setErro({
         status: e.status || 500,
-        mensagem: 'Nao foi possivel salvar o usuario',
+        mensagem: e.message || 'Nao foi possivel salvar o usuario',
       });
     }
   }
@@ -68,7 +68,7 @@ function AdminUsuarios() {
     } catch (e) {
       setErro({
         status: e.status || 500,
-        mensagem: 'Nao foi possivel remover',
+        mensagem: e.message || 'Nao foi possivel remover',
       });
     }
   }

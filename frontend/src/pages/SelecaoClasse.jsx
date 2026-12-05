@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { listarEspecializacoes } from '../services/especializacoesService.js';
-import { criarPersonagem } from '../services/personagensService.js';
+import {
+  buscarMeuPersonagem,
+  criarPersonagem,
+} from '../services/personagensService.js';
 import { sortearFundo } from '../fundos.js';
 
 
@@ -16,6 +19,14 @@ function SelecaoClasse() {
   const fundo = sortearFundo();
 
   useEffect(() => {
+    buscarMeuPersonagem()
+      .then((resposta) => {
+        if (resposta && resposta.items && resposta.items.length > 0) {
+          navigate('/hub');
+        }
+      })
+      .catch(() => {});
+
     listarEspecializacoes()
       .then((lista) => {
         setClasses(lista);
@@ -43,7 +54,7 @@ function SelecaoClasse() {
     } catch (e) {
       setErro({
         status: e.status || 500,
-        mensagem: 'Nao foi possivel criar o personagem',
+        mensagem: e.message || 'Nao foi possivel criar o personagem',
       });
     } finally {
       setSalvando(false);
