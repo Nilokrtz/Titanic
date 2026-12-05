@@ -6,9 +6,9 @@ export async function listarPerfis() {
   return resposta.items;
 }
 
-export async function atualizarPerfil(id, nome, descricao) {
+export async function atualizarPerfil(id, descricao) {
   return apiRequest(`/perfis/${id}`, {
     method: 'PUT',
-    body: { nome, descricao },
+    body: { descricao },
   });
 }
