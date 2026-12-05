@@ -1,5 +1,5 @@
-import { ApiError, USE_MOCK, apiRequest } from "./api.js";
-import {montarQuery, lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
+import { ApiError, USE_MOCK, apiRequest, montarQuery } from "./api.js";
+import { gerarProximoId, lerBancoMock, salvarBancoMock, simularAtraso } from "./mockStore.js";
 
 const QUESTOES_INICIAIS = [
   { id: 1, sala_id: 1, topico_atributo: "back_end", enunciado: "Qual método HTTP é utilizado para criação de novos recursos?", opcao_a: "GET", opcao_b: "POST", opcao_c: "PUT", opcao_d: "DELETE", resposta_correta: "B", dica_texto: "É o método que o cadastro usa." },
@@ -65,6 +65,22 @@ function questaoComSala(db, questao) {
   return { ...questao, salas_desafio: sala };
 }
 
+function verificarSala(db, salaId) {
+  if (db.salas && !db.salas.find((sala) => sala.id === salaId)) {
+    throw new ApiError(404, "A sala de desafio informada não foi encontrada.");
+  }
+}
+
+function dadosParaBanco(dados) {
+  const { topico_questao, ...resto } = dados;
+
+  if (topico_questao) {
+    return { ...resto, topico_atributo: topico_questao };
+  }
+
+  return resto;
+}
+
 export async function listarQuestoes({ page = 1, limit = 10, sala_id, topico_questao, enunciado } = {}) {
   if (!USE_MOCK) {
     const query = montarQuery({ page, limit, sala_id, topico_questao, enunciado });
@@ -96,4 +112,20 @@ export async function listarQuestoes({ page = 1, limit = 10, sala_id, topico_que
     limit: limit,
     total: lista.length,
   };
+}
+
+export async function criarQuestao(dados) {
+  if (!USE_MOCK) {
+    return apiRequest("/questoes", { method: "POST", body: dados });
+  }
+
+  await simularAtraso();
+  const db = lerBancoComQuestoes();
+  verificarSala(db, dados.sala_id);
+
+  const novaQuestao = { id: gerarProximoId(db.questoes), ...dadosParaBanco(dados) };
+  db.questoes.push(novaQuestao);
+  salvarBancoMock(db);
+
+  return novaQuestao;
 }
