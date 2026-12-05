@@ -26,11 +26,14 @@ function Configuracoes() {
     try {
       await alterarSenha(senhaAtual, novaSenha);
       setAviso({ status: 204, mensagem: 'Senha alterada' });
+      setSenhaAtual('');
+      setNovaSenha('');
     } catch (e) {
       setAviso({
         status: e.status || 500,
         mensagem: 'Nao foi possivel alterar a senha',
       });
+    } finally {
       setSalvando(false);
     }
   }
