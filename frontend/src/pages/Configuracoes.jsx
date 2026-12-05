@@ -1,13 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../components/contexts/AuthContext.jsx';
 import { sortearFundo } from '../fundos.js';
 
 function Configuracoes() {
   const { usuario } = useAuth();
-  const [volume, setVolume] = useState(50);
+  const [volume, setVolume] = useState(() => {
+    const salvo = localStorage.getItem('volume');
+    return salvo ? Number(salvo) : 50;
+  });
   const [senhaAtual, setSenhaAtual] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
   const fundo = sortearFundo();
+
+  useEffect(() => {
+    localStorage.setItem('volume', volume);
+  }, [volume]);
 
   return (
     <div
