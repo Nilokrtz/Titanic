@@ -1,15 +1,22 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import { useAuth } from '../components/contexts/AuthContext.jsx';
 import { sortearFundo } from '../fundos.js';
 
 function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [carregando, setCarregando] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
   const fundo = sortearFundo();
 
-  function handleSubmit(evento) {
+  async function handleSubmit(evento) {
     evento.preventDefault();
+
+    setCarregando(true);
+    await login(email, senha);
+    navigate('/salas');
   }
 
   return (
@@ -52,8 +59,12 @@ function Login() {
           />
         </div>
 
-        <button type="submit" className="botao-pixel mt-1 py-4 text-sm">
-          ENTRAR
+        <button
+          type="submit"
+          disabled={carregando}
+          className="botao-pixel mt-1 py-4 text-sm"
+        >
+          {carregando ? 'ENTRANDO...' : 'ENTRAR'}
         </button>
 
         <p className="text-[10px] text-[#b8b0cc]">
