@@ -63,7 +63,7 @@ function SelecaoClasse() {
 
   return (
     <div
-      className="tela-fundo fonte-pixel flex min-h-screen flex-col justify-between bg-[#1a1430] px-6 py-8"
+      className="tela-fundo fonte-pixel flex min-h-screen flex-col justify-center gap-8 bg-[#1a1430] px-6 py-10"
       style={{ backgroundImage: `url(${fundo})` }}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -128,8 +128,12 @@ function SelecaoClasse() {
           >
             <span className="text-sm text-[#e8b964]">{item.nome}</span>
 
-            <span className="flex min-h-[160px] flex-1 items-center justify-center">
-              <span className="text-[10px] text-[#6b6378]">[ SPRITE ]</span>
+            <span className="flex min-h-[210px] flex-1 items-center justify-center">
+              <img
+                src={`/sprites/${item.nome}/frente.png`}
+                alt={item.nome}
+                className="h-[200px] [image-rendering:pixelated]"
+              />
             </span>
 
             <span className="text-[10px] text-[#b8b0cc]">{item.descricao}</span>
