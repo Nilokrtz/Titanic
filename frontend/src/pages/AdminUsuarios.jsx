@@ -48,6 +48,7 @@ function AdminUsuarios() {
 
       setEmail('');
       setSenha('');
+      setPerfilId('');
       setEditando(null);
       carregar();
     } catch (e) {
@@ -73,9 +74,12 @@ function AdminUsuarios() {
   }
 
   function editar(usuario) {
+    const perfil = perfis.find((item) => item.nome === usuario.perfil);
+
     setEditando(usuario);
     setEmail(usuario.email);
     setSenha('');
+    setPerfilId(perfil ? perfil.id : '');
   }
 
   return (
