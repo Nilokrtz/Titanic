@@ -29,3 +29,10 @@ export function limparSessao() {
   localStorage.removeItem('access_token');
   localStorage.removeItem('refresh_token');
 }
+
+export async function alterarSenha(senhaAtual, novaSenha) {
+  return apiRequest('/auth/senha', {
+    method: 'PUT',
+    body: { senha_atual: senhaAtual, nova_senha: novaSenha },
+  });
+}

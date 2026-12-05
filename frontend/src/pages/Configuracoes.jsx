@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../components/contexts/AuthContext.jsx';
+import { alterarSenha } from '../services/authService.js';
 import { sortearFundo } from '../fundos.js';
 
 function Configuracoes() {
@@ -10,11 +11,29 @@ function Configuracoes() {
   });
   const [senhaAtual, setSenhaAtual] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
+  const [aviso, setAviso] = useState(null);
+  const [salvando, setSalvando] = useState(false);
   const fundo = sortearFundo();
 
   useEffect(() => {
     localStorage.setItem('volume', volume);
   }, [volume]);
+
+  async function salvarSenha() {
+    setAviso(null);
+    setSalvando(true);
+
+    try {
+      await alterarSenha(senhaAtual, novaSenha);
+      setAviso({ status: 204, mensagem: 'Senha alterada' });
+    } catch (e) {
+      setAviso({
+        status: e.status || 500,
+        mensagem: 'Nao foi possivel alterar a senha',
+      });
+      setSalvando(false);
+    }
+  }
 
   return (
     <div
@@ -71,8 +90,25 @@ function Configuracoes() {
           />
         </div>
 
-        <button className="botao-pixel mt-1 py-4 text-sm">
-          SALVAR SENHA
+        {aviso ? (
+          <div
+            className={
+              aviso.status === 204
+                ? 'flex items-center gap-3 border-[3px] border-[#7ee787] bg-[#102617] px-3 py-3'
+                : 'flex items-center gap-3 border-[3px] border-[#e5484d] bg-[#2a1216] px-3 py-3'
+            }
+          >
+            <span className="text-xs text-[#e8b964]">{aviso.status}</span>
+            <span className="text-[10px] text-[#f5f0e6]">{aviso.mensagem}</span>
+          </div>
+        ) : null}
+
+        <button
+          onClick={salvarSenha}
+          disabled={salvando}
+          className="botao-pixel mt-1 py-4 text-sm"
+        >
+          {salvando ? 'SALVANDO...' : 'SALVAR SENHA'}
         </button>
       </div>
 
