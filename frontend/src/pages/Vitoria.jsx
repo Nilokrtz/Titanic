@@ -24,21 +24,27 @@ function resolverImagemHeroi(dados) {
     return '/img/Gabriel_Heroi.png';
   }
   if (textoClasse.includes('clara')) {
-    return '/img/Clara_Heroi.png';
+    return '/img/Clara_Heroina.png';
   }
   if (textoClasse.includes('giulia')) {
-    return '/img/Giulia_Heroi.png';
+    return '/img/Giulia_Heroina.png';
   }
 
-  return '/img/Caio_Heroi.png';
+  return '/img/Giulia_Heroina.png';
 }
 
 function Vitoria() {
   const navigate = useNavigate();
   const location = useLocation();
   const dados = location.state || {};
+  const parametrosUrl = new URLSearchParams(location.search);
 
-  let nomeSala = 'Sala Concluida';
+  let ehVitoriaFinal = false;
+  if (dados.vitoriaFinal === true || parametrosUrl.get('final') === 'true') {
+    ehVitoriaFinal = true;
+  }
+
+  let nomeSala = 'Sala';
   if (dados.salaNome) {
     nomeSala = dados.salaNome;
   } else if (dados.nome) {
@@ -126,19 +132,124 @@ function Vitoria() {
     navigate('/hub');
   }
 
+  function irParaConquistas() {
+    navigate('/conquistas');
+  }
+
+  function reiniciarJogo() {
+    navigate('/');
+  }
+
+  let tituloPrincipal = '200 OK';
+  let subtituloPrincipal = nomeSala.toUpperCase() + ' CONCLUIDA!';
+  let descricaoSecundaria = nomeGuardiao + ' foi derrotado.';
+
+  if (ehVitoriaFinal) {
+    tituloPrincipal = 'JOGO GANHO';
+    subtituloPrincipal = 'TODOS OS BOSSES DO JOGO FORAM DERROTADOS';
+    descricaoSecundaria = 'Voce concluiu todos os desafios!';
+  }
+
+  let blocoDireito;
+  if (ehVitoriaFinal) {
+    blocoDireito = (
+      <div className="caixa-hud border border-rose-500 bg-slate-900 p-5 text-center">
+        <h2 className="fonte-pixel mb-3 text-xs text-rose-400">
+          BOSS FINAL ABATIDO
+        </h2>
+
+        <div className="mx-auto flex h-36 w-36 items-center justify-center bg-slate-950 p-2">
+          <img
+            src="/img/Diego_derrotado.png"
+            alt="Boss Final Derrotado"
+            className="h-full w-full object-contain"
+          />
+        </div>
+
+        <p className="mt-3 text-xs text-slate-300">
+          O boss final caiu na batalha decisiva.
+        </p>
+      </div>
+    );
+  } else {
+    blocoDireito = (
+      <div className="caixa-hud borda-dourada bg-slate-900 p-5 text-left">
+        <h2 className="fonte-pixel mb-4 text-xs text-amber-300">
+          RECOMPENSAS
+        </h2>
+
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-slate-300">XP</span>
+          <span className="font-bold text-emerald-400">+{xpGanho}</span>
+        </div>
+
+        <div className="mt-2 h-4 w-full border border-slate-700 bg-slate-950 p-0.5">
+          <div
+            className="h-full bg-emerald-400"
+            style={{ width: porcentagemXp + '%' }}
+          />
+        </div>
+
+        <p className="mt-1 text-right text-xs text-slate-400">
+          {xpAtual} / {xpProximo} XP
+        </p>
+
+        <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-3 text-sm">
+          <span className="text-slate-300">Moedas</span>
+          <span className="font-bold text-amber-300">+{moedasGanhas}</span>
+        </div>
+      </div>
+    );
+  }
+
+  let blocoAcoes;
+  if (ehVitoriaFinal) {
+    blocoAcoes = (
+      <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <button
+          type="button"
+          onClick={irParaConquistas}
+          className="border border-amber-300 bg-amber-400 px-6 py-3 text-xs font-bold uppercase text-slate-950 hover:bg-amber-300"
+        >
+          Conquistas
+        </button>
+
+        <button
+          type="button"
+          onClick={reiniciarJogo}
+          className="border border-slate-600 bg-slate-900 px-6 py-3 text-xs font-bold uppercase text-slate-100 hover:bg-slate-800"
+        >
+          Reiniciar
+        </button>
+      </div>
+    );
+  } else {
+    blocoAcoes = (
+      <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <button
+          type="button"
+          onClick={voltarAoHub}
+          className="border border-amber-300 bg-amber-400 px-6 py-3 text-xs font-bold uppercase text-slate-950 hover:bg-amber-300"
+        >
+          Voltar ao Hub
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-8">
       <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
         <h1 className="fonte-pixel text-3xl text-emerald-400 sm:text-5xl">
-          200 OK
+          {tituloPrincipal}
         </h1>
 
         <p className="fonte-pixel mt-4 text-sm text-amber-300 sm:text-base">
-          {nomeSala.toUpperCase() + ' CONCLUIDA!'}
+          {subtituloPrincipal}
         </p>
 
         <p className="mt-2 text-xs text-slate-300 sm:text-sm">
-          {nomeGuardiao + ' foi derrotado.'}
+          {descricaoSecundaria}
         </p>
 
         <div className="mt-8 grid w-full grid-cols-1 items-center gap-6 md:grid-cols-3">
@@ -184,43 +295,10 @@ function Vitoria() {
             </div>
           </div>
 
-          <div className="caixa-hud borda-dourada bg-slate-900 p-5 text-left">
-            <h2 className="fonte-pixel mb-4 text-xs text-amber-300">
-              RECOMPENSAS
-            </h2>
-
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-300">XP</span>
-              <span className="font-bold text-emerald-400">+{xpGanho}</span>
-            </div>
-
-            <div className="mt-2 h-4 w-full border border-slate-700 bg-slate-950 p-0.5">
-              <div
-                className="h-full bg-emerald-400"
-                style={{ width: porcentagemXp + '%' }}
-              />
-            </div>
-
-            <p className="mt-1 text-right text-xs text-slate-400">
-              {xpAtual} / {xpProximo} XP
-            </p>
-
-            <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-3 text-sm">
-              <span className="text-slate-300">Moedas</span>
-              <span className="font-bold text-amber-300">+{moedasGanhas}</span>
-            </div>
-          </div>
+          {blocoDireito}
         </div>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <button
-            type="button"
-            onClick={voltarAoHub}
-            className="border border-amber-300 bg-amber-400 px-6 py-3 text-xs font-bold uppercase text-slate-950 hover:bg-amber-300"
-          >
-            Voltar ao Hub
-          </button>
-        </div>
+        {blocoAcoes}
       </div>
     </div>
   );
