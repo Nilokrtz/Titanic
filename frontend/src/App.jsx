@@ -22,6 +22,7 @@ import EasterEgg from './pages/EasterEgg.jsx';
 import Vitoria from './pages/Vitoria';
 import Derrota from './pages/Derrota';
 import Loja from './pages/Loja.jsx'
+import AdminEspecializacoes from './pages/AdminEspecializacoes.jsx';
 
 function App() {
   return (
@@ -179,6 +180,16 @@ function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <AdminDisciplinas />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/especializacoes"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminEspecializacoes />
                 </AppLayout>
               </ProtectedRoute>
             }
