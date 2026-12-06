@@ -1,0 +1,229 @@
+import { useLocation, useNavigate } from 'react-router';
+
+function resolverImagemHeroi(dados) {
+  if (dados && dados.imagemHeroi) {
+    return dados.imagemHeroi;
+  }
+
+  let textoClasse = '';
+  if (dados && dados.classe) {
+    textoClasse = String(dados.classe).toLowerCase();
+  } else if (dados && dados.especializacao) {
+    textoClasse = String(dados.especializacao).toLowerCase();
+  } else if (dados && dados.heroi) {
+    textoClasse = String(dados.heroi).toLowerCase();
+  }
+
+  if (textoClasse.includes('caio')) {
+    return '/img/Caio_Heroi.png';
+  }
+  if (textoClasse.includes('nilo')) {
+    return '/img/Nilo_Heroi.png';
+  }
+  if (textoClasse.includes('gabriel')) {
+    return '/img/Gabriel_Heroi.png';
+  }
+  if (textoClasse.includes('clara')) {
+    return '/img/Clara_Heroi.png';
+  }
+  if (textoClasse.includes('giulia')) {
+    return '/img/Giulia_Heroi.png';
+  }
+
+  return '/img/Caio_Heroi.png';
+}
+
+function Vitoria() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dados = location.state || {};
+
+  let nomeSala = 'Sala Concluida';
+  if (dados.salaNome) {
+    nomeSala = dados.salaNome;
+  } else if (dados.nome) {
+    nomeSala = dados.nome;
+  }
+
+  let nomeGuardiao = 'Guardiao da Sala';
+  if (dados.guardiaoNome) {
+    nomeGuardiao = dados.guardiaoNome;
+  } else if (dados.chefe_nome) {
+    nomeGuardiao = dados.chefe_nome;
+  }
+
+  let totalAcertos = 5;
+  if (dados.acertos !== undefined) {
+    totalAcertos = dados.acertos;
+  }
+
+  let totalErros = 0;
+  if (dados.erros !== undefined) {
+    totalErros = dados.erros;
+  }
+
+  let vidaRestante = 100;
+  if (dados.vidaRestante !== undefined) {
+    vidaRestante = dados.vidaRestante;
+  }
+
+  let vidaMaxima = 100;
+  if (dados.vidaMaxima !== undefined) {
+    vidaMaxima = dados.vidaMaxima;
+  }
+
+  let pulosUsados = 0;
+  if (dados.pulosUsados !== undefined) {
+    pulosUsados = dados.pulosUsados;
+  }
+
+  let pulosMaximos = 1;
+  if (dados.pulosMaximos !== undefined) {
+    pulosMaximos = dados.pulosMaximos;
+  }
+
+  let xpGanho = 100;
+  if (dados.xpGanho !== undefined) {
+    xpGanho = dados.xpGanho;
+  } else if (dados.xp_recompensa !== undefined) {
+    xpGanho = dados.xp_recompensa;
+  }
+
+  let moedasGanhas = 50;
+  if (dados.moedasGanhas !== undefined) {
+    moedasGanhas = dados.moedasGanhas;
+  } else if (dados.moedas_recompensa !== undefined) {
+    moedasGanhas = dados.moedas_recompensa;
+  }
+
+  let xpAtual = 100;
+  if (dados.xpAtual !== undefined) {
+    xpAtual = dados.xpAtual;
+  } else if (dados.xp_atual !== undefined) {
+    xpAtual = dados.xp_atual;
+  }
+
+  let xpProximo = 200;
+  if (dados.xpProximo !== undefined) {
+    xpProximo = dados.xpProximo;
+  }
+
+  let porcentagemXp = 50;
+  if (xpProximo > 0) {
+    const calculo = Math.round((xpAtual / xpProximo) * 100);
+    if (calculo > 100) {
+      porcentagemXp = 100;
+    } else if (calculo < 0) {
+      porcentagemXp = 0;
+    } else {
+      porcentagemXp = calculo;
+    }
+  }
+
+  const imagemHeroi = resolverImagemHeroi(dados);
+
+  function voltarAoHub() {
+    navigate('/hub');
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-8">
+      <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+        <h1 className="fonte-pixel text-3xl text-emerald-400 sm:text-5xl">
+          200 OK
+        </h1>
+
+        <p className="fonte-pixel mt-4 text-sm text-amber-300 sm:text-base">
+          {nomeSala.toUpperCase() + ' CONCLUIDA!'}
+        </p>
+
+        <p className="mt-2 text-xs text-slate-300 sm:text-sm">
+          {nomeGuardiao + ' foi derrotado.'}
+        </p>
+
+        <div className="mt-8 grid w-full grid-cols-1 items-center gap-6 md:grid-cols-3">
+          <div className="caixa-hud border border-slate-700 bg-slate-900 p-5 text-left">
+            <h2 className="fonte-pixel mb-4 text-xs text-amber-300">
+              DESEMPENHO
+            </h2>
+
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-300">Acertos</span>
+                <span className="font-bold text-emerald-400">{totalAcertos}</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-slate-300">Erros</span>
+                <span className="font-bold text-rose-400">{totalErros}</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-slate-300">Vida restante</span>
+                <span className="font-bold text-slate-100">
+                  {vidaRestante}/{vidaMaxima}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-slate-300">Pulos usados</span>
+                <span className="font-bold text-slate-100">
+                  {pulosUsados}/{pulosMaximos}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center justify-center">
+            <div className="flex h-48 w-48 items-center justify-center border-b-4 border-emerald-500 bg-slate-900 p-3">
+              <img
+                src={imagemHeroi}
+                alt="Heroi"
+                className="h-full w-full object-contain"
+              />
+            </div>
+          </div>
+
+          <div className="caixa-hud borda-dourada bg-slate-900 p-5 text-left">
+            <h2 className="fonte-pixel mb-4 text-xs text-amber-300">
+              RECOMPENSAS
+            </h2>
+
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-slate-300">XP</span>
+              <span className="font-bold text-emerald-400">+{xpGanho}</span>
+            </div>
+
+            <div className="mt-2 h-4 w-full border border-slate-700 bg-slate-950 p-0.5">
+              <div
+                className="h-full bg-emerald-400"
+                style={{ width: porcentagemXp + '%' }}
+              />
+            </div>
+
+            <p className="mt-1 text-right text-xs text-slate-400">
+              {xpAtual} / {xpProximo} XP
+            </p>
+
+            <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-3 text-sm">
+              <span className="text-slate-300">Moedas</span>
+              <span className="font-bold text-amber-300">+{moedasGanhas}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <button
+            type="button"
+            onClick={voltarAoHub}
+            className="border border-amber-300 bg-amber-400 px-6 py-3 text-xs font-bold uppercase text-slate-950 hover:bg-amber-300"
+          >
+            Voltar ao Hub
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Vitoria;
