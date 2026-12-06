@@ -98,7 +98,7 @@ function tocarFallbackSintetico(tipo, volumeEfetivo) {
       ctx.close().catch(() => { });
     };
   } catch {
-
+        return;
   }
 }
 export function AudioProvider({ children }) {
@@ -112,7 +112,7 @@ export function AudioProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(preferencias));
     } catch {
-
+       return;
     }
   }, [preferencias]);
 

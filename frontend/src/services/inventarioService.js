@@ -342,3 +342,114 @@ let inventarioRestante = null;
     moedas_atuais: db.personagem.moedas,
   };
 }
+
+
+export async function usarItem(
+  personagemId,
+  inventarioId,
+ { sala_id , tentativa_id } = {},
+)
+ {
+  if (!USE_MOCK){
+    return apiRequest(
+     `/personagens/${personagemId}/inventario/${inventarioId}/usar`,
+     {
+      method: 'POST',
+      body: {
+        ...(sala_id? { sala_id } : {}),
+        ...(tentativa_id ? {tentativa_id}: {})
+      },
+     }
+    )
+  }
+
+  await simularAtraso()
+  const db = lerBancoMock()
+
+  if ((db.personagem.vida_atual ?? 100) <= 0) {
+    throw new ApiError(
+      404,
+      'Personagem foi de F(vida zerada). Nao e possivel usar item'
+    )
+  }
+
+  const indice = db.inventario.findIndex(
+    (inv) =>
+      inv.id === Number(inventarioId) &&
+    inv.personagem_id === Number(personagemId),
+  );
+
+  if(indice === -1) {
+    throw new ApiError(
+      404, 
+      'Item nao encontrado no inventario :/'
+    );
+  }
+
+  const registro = db.inventario[indice];
+  const itemCatalogo = db.itens.find((entry) => entry.id === registro.item_id)
+
+ if (!itemCatalogo) {
+    throw new ApiError(404, 'Item nao encontrado no catalogo.');
+  }
+
+  if (itemCatalogo.tipo_efeito === 'EASTER_EGG') {
+    throw new ApiError(
+      400,
+      'Itens lendarios (Easter Egg) sao comemorativos e nao podem ser utilizados.',
+    );
+  }
+
+  const efeito = (itemCatalogo.tipo_efeito || '').toUpperCase();
+  const valorEfeito = itemCatalogo.valor_efeito ?? 0;
+  let vidaAtualizada = db.personagem.vida_atual ?? 100;
+  let detalhe = '';
+
+  if (
+    efeito.includes('CURA') ||
+    efeito.includes('VIDA') ||
+    efeito.includes('HEAL')
+  ) {
+    const vidaMaxima = db.personagem.vida_maxima ?? 100;
+    const cura = valorEfeito > 0 ? valorEfeito : 30;
+    vidaAtualizada = Math.min(vidaAtualizada + cura, vidaMaxima);
+    const recuperado = vidaAtualizada - (db.personagem.vida_atual ?? 100);
+    db.personagem.vida_atual = vidaAtualizada;
+    detalhe = `Recuperou ${recuperado} ponto(s) de vida. Vida atual: ${vidaAtualizada}/${vidaMaxima}.`;
+  } else if (efeito.includes('PULO') || efeito.includes('SKIP')) {
+    const pulos = valorEfeito > 0 ? valorEfeito : 1;
+    detalhe = `Adicionou ${pulos} pulo(s) na tentativa ativa.`;
+  } else if (efeito.includes('ELIMINA') || efeito.includes('CARTAS')) {
+    const qtdEliminar = valorEfeito > 0 ? valorEfeito : 2;
+    detalhe = `Elimina ate ${qtdEliminar} alternativas incorretas da questao atual.`;
+  } else {
+    detalhe = `Efeito '${itemCatalogo.tipo_efeito}' ativado com valor ${valorEfeito}.`;
+  }
+
+  const quantidadeAtual = registro.quantidade ?? 1;
+  const quantidadeRestante = quantidadeAtual - 1;
+
+  let inventarioRestante = null;
+  if (quantidadeRestante > 0) {
+    registro.quantidade = quantidadeRestante;
+    inventarioRestante = { ...registro, itens: itemCatalogo };
+  } else {
+    db.inventario.splice(indice, 1);
+  }
+
+  salvarBancoMock(db);
+
+  return {
+    mensagem: `Item '${itemCatalogo.nome}' utilizado com sucesso 0_o`,
+    efeito_aplicado: {
+      item_id: itemCatalogo.id,
+      nome: itemCatalogo.nome,
+      tipo_efeito: itemCatalogo.tipo_efeito,
+      valor_efeito: itemCatalogo.valor_efeito,
+      detalhe,
+    },
+    vida_atual: vidaAtualizada,
+    quantidade_restante: quantidadeRestante,
+    inventario: inventarioRestante,
+  };
+}
