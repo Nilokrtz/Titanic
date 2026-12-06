@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { buscarProgressoConquistas, listarConquistas } from '../services/conquistaService.js';
+import { buscarMeuPersonagem } from '../services/personagemService.js';
 
 function resolverImagemHeroi(dadosPersonagem) {
   let referencia = '';
@@ -58,46 +60,98 @@ function resolverIconeConquista(nomeConquista) {
 }
 
 function Conquistas() {
+  const navigate = useNavigate();
+  const [personagem, setPersonagem] = useState(null);
+  const [conquistas, setConquistas] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
   const [selecionada, setSelecionada] = useState(null);
+  const [notificacao, setNotificacao] = useState(null);
 
-  const personagem = null;
-  const conquistas = [
-    {
-      id: 1,
-      nome: 'Em busca do trabalho infinito',
-      descricao: 'Parabens voce finalmente completou a sala do Eevee',
-      icone: resolverIconeConquista('Em busca do trabalho infinito'),
-      conquistada: true,
-    },
-    {
-      id: 2,
-      nome: 'Diploma Desbloqueado (Ou quase...)',
-      descricao: 'Derrotou o Final Boss e concluiu sem trancar o curso...',
-      icone: resolverIconeConquista('Diploma Desbloqueado'),
-      conquistada: false,
-    },
-    {
-      id: 3,
-      nome: 'MegaBrain Unlocked',
-      descricao: 'Parabens voce zerou o jogo sem errar nenhuma questao, voce tem um verdadeiro Big Brain',
-      icone: resolverIconeConquista('MegaBrain Unlocked'),
-      conquistada: false,
-    },
-    {
-      id: 4,
-      nome: 'Voce e um Muquirana',
-      descricao: 'Parabens atingiu o maximo de moedas possiveis sem gastar nada',
-      icone: resolverIconeConquista('Voce e um Muquirana'),
-      conquistada: false,
-    },
-    {
-      id: 5,
-      nome: 'O Mestre dos Monitores',
-      descricao: 'Parabens voce derrotou todos os monitores',
-      icone: resolverIconeConquista('O Mestre dos Monitores'),
-      conquistada: false,
-    },
-  ];
+  useEffect(function () {
+    async function carregarDados() {
+      setCarregando(true);
+      setErro('');
+
+      try {
+        const respostaTodas = await listarConquistas();
+        const todas = Array.isArray(respostaTodas) ? respostaTodas : (respostaTodas.dados || respostaTodas.items || []);
+
+        const dadosPersonagem = await buscarMeuPersonagem();
+        setPersonagem(dadosPersonagem);
+
+        let progresso = [];
+        if (dadosPersonagem && dadosPersonagem.id) {
+          progresso = await buscarProgressoConquistas(dadosPersonagem.id);
+        }
+
+        const listaProgresso = Array.isArray(progresso) ? progresso : (progresso.conquistas || progresso.dados || []);
+        const idsDesbloqueados = [];
+
+        for (let i = 0; i < listaProgresso.length; i++) {
+          const item = listaProgresso[i];
+          if (item && (item.desbloqueada === true || item.conquistada === true || item.conquistaId)) {
+            idsDesbloqueados.push(item.conquistaId || item.id);
+          }
+        }
+
+        const vistosSalvos = JSON.parse(localStorage.getItem('conquistas_vistas') || '[]');
+        let novaConquista = null;
+        let abriuMegaBrain = false;
+
+        const listaMontada = todas.map(function (c) {
+          let conquistada = false;
+          if (idsDesbloqueados.includes(c.id) || c.conquistada === true || c.desbloqueada === true) {
+            conquistada = true;
+          }
+
+          const nome = c.nome || c.titulo || 'Conquista';
+          const icone = resolverIconeConquista(nome);
+
+          if (conquistada && !vistosSalvos.includes(c.id)) {
+            vistosSalvos.push(c.id);
+            novaConquista = { nome: nome, icone: icone };
+            if (nome.toLowerCase().includes('megabrain')) {
+              abriuMegaBrain = true;
+            }
+          }
+
+          return {
+            id: c.id,
+            nome: nome,
+            descricao: c.descricao || '',
+            icone: icone,
+            conquistada: conquistada,
+          };
+        });
+
+        localStorage.setItem('conquistas_vistas', JSON.stringify(vistosSalvos));
+        setConquistas(listaMontada);
+
+        if (abriuMegaBrain) {
+          navigate('/easter-egg');
+          return;
+        }
+
+        if (novaConquista) {
+          setNotificacao(novaConquista);
+          setTimeout(function () {
+            setNotificacao(null);
+          }, 4500);
+        }
+      } catch (err) {
+        if (err && err.message) {
+          setErro(err.message);
+        } else {
+          setErro('Nao foi possivel carregar suas conquistas.');
+        }
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    carregarDados();
+  }, [navigate]);
 
   const imagemHeroi = resolverImagemHeroi(personagem);
   const nomeHeroi = personagem && personagem.nome ? personagem.nome : 'Aventureiro';
@@ -114,6 +168,11 @@ function Conquistas() {
             Voltar ao Hub
           </Link>
         </div>
+
+        {carregando ? <p className="text-center text-sm text-amber-200">Carregando conquistas...</p> : null}
+        {!carregando && erro ? <p className="border border-rose-500 bg-rose-950/60 p-4 text-center text-sm text-rose-200">{erro}</p> : null}
+
+        {!carregando && !erro ? (
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <div className="caixa-hud borda-dourada flex flex-col items-center justify-center p-6 text-center">
@@ -153,6 +212,7 @@ function Conquistas() {
             })}
           </div>
         </div>
+       ) : null}
       </div>
 
       {selecionada ? (
@@ -167,6 +227,16 @@ function Conquistas() {
             <button type="button" onClick={function () { setSelecionada(null); }} className="mt-5 border border-amber-400 bg-amber-400 px-5 py-2 text-xs font-bold text-slate-950">
               Fechar
             </button>
+          </div>
+        </div>
+      ) : null}
+
+      {notificacao ? (
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-3 border-2 border-amber-400 bg-slate-900 px-4 py-3 shadow-lg">
+          <img src={notificacao.icone} alt={notificacao.nome} className="h-10 w-10 object-contain" />
+          <div>
+            <p className="text-[10px] font-bold uppercase text-emerald-400">Conquista Desbloqueada</p>
+            <p className="text-xs font-semibold text-amber-200">{notificacao.nome}</p>
           </div>
         </div>
       ) : null}
