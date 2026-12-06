@@ -90,7 +90,11 @@ export class CassinoService {
   }
 
   async apostar(personagemId: number, usuarioId: number, apostarDto?: ApostarCassinoDto) {
-    const valorAposta = apostarDto?.valor_aposta ?? 20;
+    if (apostarDto?.valor_aposta !== undefined && apostarDto.valor_aposta !== 20) {
+      throw new BadRequestException('O valor da aposta no cassino é fixo em 20 moedas.');
+    }
+
+    const valorAposta = 20;
 
     return this.repository.executarApostaTransacao(personagemId, usuarioId, valorAposta, (opcoes) =>
       this.sortearOpcaoPorPeso(opcoes),

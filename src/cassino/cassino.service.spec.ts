@@ -70,22 +70,26 @@ describe('CassinoService e CassinoRepository', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('delega aposta para executarApostaTransacao com valor padrão 20 ou valor informado', async () => {
+  it('delega aposta para executarApostaTransacao com valor fixo de 20 moedas e rejeita outros valores', async () => {
     executarApostaTransacao.mockResolvedValueOnce({
       personagem_id: 1,
-      valor_apostado: 50,
-      moedas_restantes: 150,
+      valor_apostado: 20,
+      moedas_restantes: 180,
     });
 
-    const resultado = await service.apostar(1, 10, { valor_aposta: 50 });
+    const resultado = await service.apostar(1, 10, { valor_aposta: 20 });
 
     expect(executarApostaTransacao).toHaveBeenCalledWith(
       1,
       10,
-      50,
+      20,
       expect.any(Function),
     );
-    expect(resultado.moedas_restantes).toBe(150);
+    expect(resultado.moedas_restantes).toBe(180);
+
+    await expect(
+      service.apostar(1, 10, { valor_aposta: 50 }),
+    ).rejects.toThrow(BadRequestException);
   });
 
   describe('executarApostaTransacao', () => {
