@@ -24,11 +24,11 @@ export async function removerOpcao(id) {
    return apiRequest(`/cassino/${id}`, { method: 'DELETE' });
 }
 
-export async function apostarCassino(personagemId, valorAposta = 20) {
+export async function apostarCassino(personagemId) {
   return apiRequest(`/cassino/apostar/${personagemId}`, {
     method: 'POST',
     body: {
-      valor_aposta: Number(valorAposta),
+      valor_aposta: 20,
     },
   });
 }
