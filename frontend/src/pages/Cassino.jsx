@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import NpcDialogueBox from '../components/NpcDialogueBox.jsx'
 import { apostarCassino, listarCassino } from '../services/cassinoService.js'
 import { buscarMeuPersonagem } from '../services/personagemService.js'
@@ -61,9 +62,17 @@ function Cassino() {
     >
       <div className="caixa-hud flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 px-6 py-4">
         <h1 className="text-base text-[#e8b964] sm:text-xl">CASSINO</h1>
-        <span className="text-xs text-[#7ee787]">
-          MOEDAS: {personagem ? personagem.moedas ?? 0 : 0}
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="text-xs text-[#7ee787]">
+            MOEDAS: {personagem ? personagem.moedas ?? 0 : 0}
+          </span>
+          <Link
+            to="/hub"
+            className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-1.5 text-[10px] text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
+          >
+            VOLTAR AO HUB
+          </Link>
+        </div>
       </div>
 
       <div className="flex w-full max-w-4xl flex-col items-center gap-4 sm:flex-row sm:items-start">
