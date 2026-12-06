@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router'
+
 const slots = [0, 1]
 
 function montarSlots(itensMao) {
@@ -20,6 +22,7 @@ function montarSlots(itensMao) {
 }
 
 function HudHub(props) {
+  const navigate = useNavigate()
   const personagem = props.personagem || {}
   const vidaAtual = personagem.vida_atual ?? 100
   const vidaMaxima = personagem.vida_maxima || 100
@@ -29,69 +32,85 @@ function HudHub(props) {
   if (porcentagemVida < 0) porcentagemVida = 0
 
   const xpAtual = personagem.xp_atual ?? 0
+  const proximoRank = props.proximoRank
+  let porcentagemXp = 100
+  if (proximoRank && proximoRank.xp_minimo > 0) {
+    porcentagemXp = (xpAtual / proximoRank.xp_minimo) * 100
+    if (porcentagemXp > 100) porcentagemXp = 100
+    if (porcentagemXp < 0) porcentagemXp = 0
+  }
+
   const moedas = personagem.moedas ?? 0
   const rankNome = props.rankNome || 'Estagiário'
   const itensNaMao = montarSlots(props.itensMao)
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-[3px] border-[#4c3e67] bg-[#171129] px-4 py-3 font-['Pixelify_Sans']">
+    <div className="fonte-pixel flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#3d315e] bg-[#120c22] px-4 py-2.5 text-[#f5f0e6]">
       <div className="flex items-center gap-3">
-        <div className="shrink-0 border-2 border-[#ddb959] bg-[#231c36]">
+        <div className="h-12 w-12 shrink-0 overflow-hidden border-2 border-[#e8b964] bg-[#1a1430]">
           <img
-            src={personagem.avatar || '/img/diego_esfinge.jpeg'}
-            alt={personagem.nome || 'Personagem'}
-            className="h-10 w-10 object-cover [image-rendering:pixelated]"
+            src={props.heroiImagem || '/img/Clara_Heroina.png'}
+            alt={personagem.nome || 'Heroi'}
+            className="h-full w-full object-cover [image-rendering:pixelated]"
           />
         </div>
 
-        <div className="w-52">
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-base leading-tight text-[#ede7d2]">
-              {personagem.nome || 'Jogador'}
-            </p>
-            <span className="border border-[#4c3e67] bg-[#231c36] px-1.5 py-0.5 font-['Silkscreen'] text-[10px] text-[#f1de99]">
-              {rankNome}
-            </span>
-          </div>
-
-          <div className="mt-1.5 flex items-center gap-2">
-            <svg width="11" height="10" viewBox="0 0 7 6" shapeRendering="crispEdges">
-              <path fill="#d13e4c" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
-            </svg>
-
-            <div className="h-2.5 flex-1 bg-[#381221]">
-              <div
-                className="h-full bg-[#d13e4c] shadow-[inset_0_2px_0_#dc7178]"
-                style={{ width: porcentagemVida + '%' }}
-              ></div>
-            </div>
-
-            <span className="font-['VT323'] text-lg leading-none text-[#ede7d2]">
-              {vidaAtual}/{vidaMaxima}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4">
-        <div className="border-2 border-[#4c3e67] bg-[#0b0912] px-3 py-1.5 text-center">
-          <p className="font-['Silkscreen'] text-[9px] text-[#9b8db1]">XP</p>
-          <p className="font-['VT323'] text-xl leading-none text-[#8fd3ff]">
-            {xpAtual}
+        <div className="flex flex-col gap-1">
+          <p className="text-xs text-[#f5f0e6]">
+            {personagem.nome || 'DevMaster'}
           </p>
-        </div>
-
-        <div className="border-2 border-[#4c3e67] bg-[#0b0912] px-3 py-1.5 text-center">
-          <p className="font-['Silkscreen'] text-[9px] text-[#9b8db1]">MOEDAS</p>
-          <p className="font-['VT323'] text-xl leading-none text-[#f1de99]">
-            {moedas}
-          </p>
+          <span className="w-fit border border-[#e8b964] bg-[#2a2146] px-2 py-0.5 text-[9px] uppercase text-[#e8b964]">
+            {rankNome}
+          </span>
         </div>
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="font-['Silkscreen'] text-[9px] font-bold text-[#9b8db1]">
-          MÃOS
+        <svg width="16" height="14" viewBox="0 0 7 6" shapeRendering="crispEdges">
+          <path fill="#d13e4c" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
+        </svg>
+
+        <div className="h-4 w-36 border-2 border-[#2a0e14] bg-[#381221]">
+          <div
+            className="h-full bg-[#d13e4c] shadow-[inset_0_2px_0_#dc7178]"
+            style={{ width: porcentagemVida + '%' }}
+          ></div>
+        </div>
+
+        <span className="text-[11px] text-[#f5f0e6]">
+          {vidaAtual}/{vidaMaxima}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2 text-[9px]">
+          <span className="text-[#7ee787]">
+            XP {xpAtual}
+            {proximoRank ? ` / ${proximoRank.xp_minimo}` : ''}
+          </span>
+          <span className="text-[#b8b0cc]">
+            {proximoRank ? `próximo: ${proximoRank.nome.toUpperCase()}` : 'RANK MÁXIMO'}
+          </span>
+        </div>
+
+        <div className="h-3.5 w-48 border-2 border-[#102617] bg-[#0b1910]">
+          <div
+            className="h-full bg-[#4ade80]"
+            style={{ width: porcentagemXp + '%' }}
+          ></div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#a37c33] bg-[#e8b964] text-[9px] font-bold text-[#1a1430]">
+          $
+        </span>
+        <span className="text-sm text-[#e8b964]">{moedas}</span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="text-[9px] text-[#b8b0cc]">
+          MÃOS {itensNaMao.length}/2
         </span>
 
         <div className="flex gap-1.5">
@@ -102,30 +121,41 @@ function HudHub(props) {
               <div
                 key={posicao}
                 title={item ? item.nome : 'Slot vazio'}
-                className="flex h-[42px] w-[42px] items-center justify-center border-2 border-[#4c3e67] bg-[#0b0912]"
+                className="flex h-9 w-9 items-center justify-center border-2 border-[#6d5fa3] bg-[#0b0912]"
               >
                 {item ? (
-                  item.imagem ? (
-                    <img
-                      src={item.imagem}
-                      alt={item.nome}
-                      className="h-[34px] w-[34px] [image-rendering:pixelated]"
-                    />
-                  ) : (
-                    <span className="px-1 text-center font-['Silkscreen'] text-[9px] leading-tight text-[#f1de99]">
-                      {item.nome.slice(0, 4)}
-                    </span>
-                  )
+                  <span className="text-center text-[8px] leading-tight text-[#e8b964]">
+                    {item.nome.slice(0, 4)}
+                  </span>
                 ) : (
-                  <span className="font-['VT323'] text-sm text-[#4c3e67]">-</span>
+                  <span className="text-[10px] text-[#4c3e67]">-</span>
                 )}
               </div>
             )
           })}
         </div>
       </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => navigate('/conquistas')}
+          className="border-2 border-[#6d5fa3] bg-[#1a1430] px-3 py-1.5 text-[10px] text-[#f5f0e6] hover:border-[#e8b964] hover:text-[#e8b964]"
+        >
+          Conquistas
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/configuracoes')}
+          className="border-2 border-[#6d5fa3] bg-[#1a1430] px-3 py-1.5 text-[10px] text-[#f5f0e6] hover:border-[#e8b964] hover:text-[#e8b964]"
+        >
+          Menu
+        </button>
+      </div>
     </div>
   )
 }
 
 export default HudHub
+
