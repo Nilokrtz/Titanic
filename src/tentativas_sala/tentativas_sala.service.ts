@@ -37,6 +37,12 @@ export class TentativasSalaService {
       throw new BadRequestException('Esta sala já foi concluida');
     }
 
+    // F5 ou URL direta: continua a tentativa aberta, sem resetar a vida.
+    const emAndamento = await this.repository.buscarTentativaEmAndamento(personagem.id, sala.id);
+    if (emAndamento) {
+      return emAndamento;
+    }
+
     const primeiraQuestao = await this.repository.buscarProximaQuestao(sala.id);
     if (!primeiraQuestao) {
       throw new BadRequestException('Essa sala ainda não tem questões.');
@@ -180,23 +186,26 @@ export class TentativasSalaService {
 
       const dano = await this.CalcularDanoBaseadoNaEspecializacao(data);
       const tentativaAtualizada = await this.verificaSeUsuarioEstaVivo(data, dano);
+      const progresso = {
+        dano_sofrido: dano,
+        vida_restante: tentativaAtualizada.vida_restante,
+        status: tentativaAtualizada.status,
+        questao_atual_id: tentativaAtualizada.questao_atual_id,
+        acertos: tentativaAtualizada.acertos,
+        erros: tentativaAtualizada.erros,
+      };
 
       if (tentativaAtualizada.status === 'VITORIA') {
         await this.darRecompensa(personagem, sala, tentativa.id);
-        return {
-          message: 'Parabéns você venceu a fase',
-          dano_sofrido: dano,
-          vida_restante: tentativaAtualizada.vida_restante,
-          status: tentativaAtualizada.status,
-        };
+        return { message: 'Parabéns você venceu a fase', ...progresso };
       }
 
-      return {
-        message: 'Resposta processada com sucesso',
-        dano_sofrido: dano,
-        vida_restante: tentativaAtualizada.vida_restante,
-        status: tentativaAtualizada?.status,
-      };
+      if (tentativaAtualizada.status === 'DERROTA' && sala.boss_final) {
+        await this.repository.deletarInventarioDoPersonagemId(personagem.id);
+        return { message: 'O Boss Diego derrotou você e destruiu seus itens!', ...progresso };
+      }
+
+      return { message: 'Resposta processada com sucesso', ...progresso };
     } 
     else if (tentativa?.status === 'VITORIA') {
       if (tentativa.finalizado_em) {

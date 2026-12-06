@@ -129,6 +129,14 @@ export class TentativasSalaRepository {
     });
   }
 
+  async buscarTentativaEmAndamento(personagemId: number, salaId: number) {
+    return this.prisma.tentativas_sala.findFirst({
+      where: { personagem_id: personagemId, sala_id: salaId, status: 'EM_ANDAMENTO' },
+      orderBy: { id: 'desc' },
+      include: { personagens: true, salas_desafio: true, quiz_questoes: true },
+    });
+  }
+
   async buscarProximaQuestao(salaId: number, depoisDaQuestaoId = 0) {
     return this.prisma.quiz_questoes.findFirst({
       where: { sala_id: salaId, id: { gt: depoisDaQuestaoId } },
