@@ -30,11 +30,7 @@ function resolverImagemHeroi(dados) {
     return '/img/Giulia_Heroina.png';
   }
 
-  return '/img/Caio_Heroi.png';
-}
-
-function resolverImagemBoss() {
-  return '/img/Diego_boss.png';
+  return '/img/Giulia_Heroina.png';
 }
 
 function Derrota() {
@@ -42,19 +38,13 @@ function Derrota() {
   const location = useLocation();
   const dados = location.state || {};
 
-  let nomeBoss = 'Boss Diego';
+  let nomeBoss = 'BOSS DIEGO';
   if (dados.guardiaoNome) {
-    nomeBoss = dados.guardiaoNome;
+    nomeBoss = String(dados.guardiaoNome).toUpperCase();
   } else if (dados.chefe_nome) {
-    nomeBoss = dados.chefe_nome;
+    nomeBoss = String(dados.chefe_nome).toUpperCase();
   } else if (dados.bossNome) {
-    nomeBoss = dados.bossNome;
-  }
-
-  let ehBossDiego = true;
-  const textoBoss = String(nomeBoss).toLowerCase();
-  if (nomeBoss !== 'Boss Diego' && !textoBoss.includes('diego')) {
-    ehBossDiego = false;
+    nomeBoss = String(dados.bossNome).toUpperCase();
   }
 
   let vidaRestante = 0;
@@ -82,20 +72,14 @@ function Derrota() {
     questaoAtual = dados.questaoAtual;
   }
 
-  let totalQuestoes = 10;
+  let totalQuestoes = 5;
   if (dados.totalQuestoes !== undefined) {
     totalQuestoes = dados.totalQuestoes;
   }
 
   const imagemHeroi = resolverImagemHeroi(dados);
-  const imagemBoss = resolverImagemBoss();
-
-  let falaBoss =
-    'A defesa do guardiao foi forte demais desta vez. O progresso da run foi perdido e voce precisa recomecar.';
-  if (ehBossDiego) {
-    falaBoss =
-      'Como o esperado, voce foi derrotado! Ninguem me vence nesse jogo hahahah.';
-  }
+  const falaDiego =
+    'Como o esperado, voce foi derrotado! Ninguem me vence nesse jogo hahahah.';
 
   function reiniciarJogo() {
     navigate('/');
@@ -148,17 +132,17 @@ function Derrota() {
           <div className="flex flex-col items-center justify-center gap-3">
             <div className="flex h-44 w-44 items-center justify-center border border-rose-500/50 bg-slate-900 p-3">
               <img
-                src={imagemBoss}
-                alt={nomeBoss}
+                src="/img/Diego_boss.png"
+                alt="Boss Diego"
                 className="h-full w-full object-contain"
               />
             </div>
 
-            <div className="flex h-20 w-36 items-center justify-center border-b border-slate-700 bg-slate-900/70 p-2">
+            <div className="flex h-32 w-48 items-center justify-center border-b border-slate-700 bg-slate-900/70 p-2">
               <img
                 src={imagemHeroi}
                 alt="Heroi derrotado"
-                className="h-full w-full -rotate-90 object-contain opacity-80"
+                className="h-full w-full -rotate-90 scale-125 object-contain grayscale opacity-75"
               />
             </div>
           </div>
@@ -169,7 +153,7 @@ function Derrota() {
             </h2>
 
             <p className="text-sm leading-relaxed text-slate-200">
-              &ldquo;{falaBoss}&rdquo;
+              &ldquo;{falaDiego}&rdquo;
             </p>
           </div>
         </div>
