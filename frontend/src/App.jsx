@@ -20,6 +20,7 @@ import Conquistas from './pages/Conquistas.jsx';
 import EasterEgg from './pages/EasterEgg.jsx';
 import Vitoria from './pages/Vitoria';
 import Derrota from './pages/Derrota';
+import Loja from './pages/Loja.jsx'
 
 function App() {
   return (
@@ -40,6 +41,16 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route 
+           path="/loja"
+           element={
+            <ProtectedRoute>
+              <AppLayout>
+                <Loja />
+              </AppLayout>
+            </ProtectedRoute>
+           }
+           />
           <Route
             path="/admin/perfis"
             element={
