@@ -17,6 +17,7 @@ import AdminDisciplinas from './pages/AdminDisciplinas.jsx'
 import Cassino from './pages/Cassino.jsx'
 import Ranking from './pages/Ranking.jsx';
 import Conquistas from './pages/Conquistas.jsx';
+import EasterEgg from './pages/EasterEgg.jsx';
 
 function App() {
   return (
@@ -117,6 +118,16 @@ function App() {
               </ProtectedRoute>
              }
            />
+          <Route
+            path="/easter-egg"
+             element={
+             <ProtectedRoute>
+               <AppLayout>
+                 <EasterEgg />
+               </AppLayout>
+             </ProtectedRoute>
+             }
+            />
           <Route
             path="/admin/personagens"
             element={
