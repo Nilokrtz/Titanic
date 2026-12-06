@@ -59,29 +59,35 @@ function Cassino() {
       className="tela-fundo fonte-pixel flex min-h-screen flex-col items-center gap-5 px-4 py-8"
       style={{ backgroundImage: "url('/img/cassino.jpg')" }}
     >
-      <div className="caixa-hud flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 px-6 py-4">
+      <div className="caixa-hud flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 px-6 py-4">
         <h1 className="text-base text-[#e8b964] sm:text-xl">CASSINO</h1>
         <span className="text-xs text-[#7ee787]">
           MOEDAS: {personagem ? personagem.moedas ?? 0 : 0}
         </span>
       </div>
 
-      <div className="w-full max-w-3xl">
-        <NpcDialogueBox
-          nomeNpc="Mestre do Cassino"
-          cargoNpc="NPC do Cassino"
-          avatar="/img/npc_cassino.jpg"
-          texto={falaNpc}
+      <div className="flex w-full max-w-4xl flex-col items-center gap-4 sm:flex-row sm:items-start">
+        <img
+          src="/img/npc_cassino.png"
+          alt="Mestre do Cassino"
+          className="h-52 shrink-0 object-contain [image-rendering:pixelated]"
         />
+
+        <div className="relative flex w-full flex-1 items-center sm:mt-4">
+          <div className="z-10 -mr-2 hidden h-4 w-4 rotate-45 border-b-[3px] border-l-[3px] border-[#e8b964] bg-[#1a1430] sm:block"></div>
+          <div className="flex-1">
+            <NpcDialogueBox nomeNpc="Mestre do Cassino" texto={falaNpc} />
+          </div>
+        </div>
       </div>
 
       {erro ? (
-        <div className="w-full max-w-3xl border-[3px] border-[#e5484d] bg-[#2a1216] px-4 py-3 text-[10px] text-[#f5f0e6]">
+        <div className="w-full max-w-4xl border-[3px] border-[#e5484d] bg-[#2a1216] px-4 py-3 text-[10px] text-[#f5f0e6]">
           {erro}
         </div>
       ) : null}
 
-      <div className="caixa-hud flex w-full max-w-3xl flex-col items-center gap-4 px-6 py-6">
+      <div className="caixa-hud flex w-full max-w-4xl flex-col items-center gap-4 px-6 py-6">
         <div className="borda-dourada flex w-full max-w-md items-center justify-around bg-[#120d24] py-4 text-xl text-[#e8b964]">
           <span>7</span>
           <span>7</span>
@@ -100,7 +106,7 @@ function Cassino() {
         </button>
       </div>
 
-      <div className="caixa-hud flex w-full max-w-3xl flex-col gap-3 px-6 py-5">
+      <div className="caixa-hud flex w-full max-w-4xl flex-col gap-3 px-6 py-5">
         <h2 className="text-xs text-[#e8b964]">TABELA DE PROBABILIDADES</h2>
 
         {opcoes.length === 0 ? (
