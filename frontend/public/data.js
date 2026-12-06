@@ -17,6 +17,7 @@ const data = {
       { letra: "D", texto: "DELETE" },
     ],
     correta: "B",
+    dica: "É o método que o cadastro usa.",
   },
 
   personagem: {
