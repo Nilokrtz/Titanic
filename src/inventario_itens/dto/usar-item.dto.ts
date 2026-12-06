@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsInt, IsOptional, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, Min } from 'class-validator';
 
 export class UsarItemDto {
   @ApiPropertyOptional({
@@ -19,4 +19,22 @@ export class UsarItemDto {
   @IsInt()
   @Min(1)
   tentativa_id?: number;
+
+  @ApiPropertyOptional({
+    description: 'ID da questão atual do quiz (opcional, usado por itens como Cartas e Dica)',
+    example: 1,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  questao_id?: number;
+
+  @ApiPropertyOptional({
+    description: 'Modo de uso para itens de pulo: PULAR_AGORA (pula a questão imediatamente) ou CREDITAR (adiciona pulo à tentativa)',
+    enum: ['PULAR_AGORA', 'CREDITAR'],
+    example: 'PULAR_AGORA',
+  })
+  @IsOptional()
+  @IsIn(['PULAR_AGORA', 'CREDITAR'])
+  modo_pulo?: 'PULAR_AGORA' | 'CREDITAR';
 }

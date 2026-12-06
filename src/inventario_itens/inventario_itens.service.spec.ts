@@ -8,6 +8,8 @@ describe('InventarioItensService', () => {
   const buscarUsuarioComPerfil = vi.fn();
   const buscarItemPorId = vi.fn();
   const buscarSalaPorId = vi.fn();
+  const buscarQuestaoPorId = vi.fn();
+  const buscarProximaQuestaoDaSala = vi.fn();
   const buscarPorIdEPersonagem = vi.fn();
   const buscarPorItemEPersonagem = vi.fn();
   const listarItensDoPersonagem = vi.fn();
@@ -22,6 +24,8 @@ describe('InventarioItensService', () => {
     buscarUsuarioComPerfil,
     buscarItemPorId,
     buscarSalaPorId,
+    buscarQuestaoPorId,
+    buscarProximaQuestaoDaSala,
     buscarPorIdEPersonagem,
     buscarPorItemEPersonagem,
     listarItensDoPersonagem,
@@ -187,5 +191,248 @@ describe('InventarioItensService', () => {
 
     expect(salvarVendaTransacao).toHaveBeenCalledWith(1, 5, 1, 45);
     expect(resultado.moedas_atuais).toBe(145);
+  });
+
+  it('cura tentativa ativa mesmo quando personagem está com vida_atual 100', async () => {
+    buscarPersonagemPorId.mockResolvedValueOnce({
+      id: 1,
+      usuario_id: 10,
+      vida_atual: 100,
+      vida_maxima: 100,
+    });
+    buscarTentativaAtivaDoPersonagem.mockResolvedValueOnce({
+      id: 8,
+      sala_id: 2,
+      vida_restante: 60,
+      salas_desafio: { id: 2, nome: 'Sala 317', boss_final: false },
+    });
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 5,
+      quantidade: 1,
+      itens: { id: 1, nome: 'Poção de Vida', tipo_efeito: 'CURA', valor_efeito: 30 },
+    });
+    consumirItemTransacao.mockResolvedValueOnce(null);
+
+    const resultado = await service.usarItem(1, 5, 10);
+
+    expect(consumirItemTransacao).toHaveBeenCalledWith(1, 5, 0, 90, 8, 90, undefined);
+    expect(resultado.vida_atual).toBe(90);
+    expect(resultado.vida_restante).toBe(90);
+    expect((resultado.efeito_aplicado as Record<string, unknown>).vida_recuperada).toBe(30);
+  });
+
+  it('elimina 2 alternativas incorretas em ELIMINAR_DUAS sem nunca remover a correta', async () => {
+    buscarPersonagemPorId.mockResolvedValueOnce({
+      id: 1,
+      usuario_id: 10,
+      vida_atual: 100,
+      vida_maxima: 100,
+    });
+    buscarTentativaAtivaDoPersonagem.mockResolvedValueOnce({
+      id: 8,
+      sala_id: 1,
+      vida_restante: 80,
+      questao_atual_id: 10,
+      salas_desafio: { id: 1, boss_final: false },
+      quiz_questoes: {
+        id: 10,
+        resposta_correta: 'B',
+        dica_texto: 'Dica B',
+      },
+    });
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 6,
+      quantidade: 1,
+      itens: { id: 2, nome: 'Cartas (Elimina 2)', tipo_efeito: 'ELIMINAR_DUAS', valor_efeito: 2 },
+    });
+    consumirItemTransacao.mockResolvedValueOnce(null);
+
+    const resultado = await service.usarItem(1, 6, 10);
+    const efeito = resultado.efeito_aplicado as Record<string, unknown>;
+    const eliminadas = efeito.alternativas_eliminadas as string[];
+    const restantes = efeito.alternativas_restantes as string[];
+
+    expect(eliminadas).toHaveLength(2);
+    expect(eliminadas).not.toContain('B');
+    expect(restantes).toContain('B');
+    expect(restantes).toHaveLength(2);
+  });
+
+  it('usa item PULO avançando para próxima questão sem vazar resposta_correta', async () => {
+    buscarPersonagemPorId.mockResolvedValueOnce({
+      id: 1,
+      usuario_id: 10,
+      vida_atual: 100,
+      vida_maxima: 100,
+      xp_atual: 0,
+      moedas: 60,
+    });
+    buscarTentativaAtivaDoPersonagem.mockResolvedValueOnce({
+      id: 8,
+      sala_id: 1,
+      vida_restante: 80,
+      questao_atual_id: 10,
+      pulos_restantes: 1,
+      salas_desafio: { id: 1, boss_final: false, xp_recompensa: 100, moedas_recompensa: 50 },
+    });
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 7,
+      quantidade: 1,
+      itens: { id: 3, nome: 'Vale Pulo', tipo_efeito: 'PULO', valor_efeito: 1 },
+    });
+    buscarProximaQuestaoDaSala.mockResolvedValueOnce({
+      id: 11,
+      sala_id: 1,
+      topico_atributo: 'back_end',
+      enunciado: 'Próxima questão',
+      opcao_a: 'A',
+      opcao_b: 'B',
+      opcao_c: 'C',
+      opcao_d: 'D',
+      resposta_correta: 'C',
+      dica_texto: 'Dica',
+    });
+    consumirItemTransacao.mockResolvedValueOnce(null);
+
+    const resultado = await service.usarItem(1, 7, 10);
+    const efeito = resultado.efeito_aplicado as Record<string, unknown>;
+    const proxima = efeito.proxima_questao as Record<string, unknown>;
+
+    expect(consumirItemTransacao).toHaveBeenCalledWith(1, 7, 0, undefined, 8, undefined, undefined, {
+      novaQuestaoAtualId: 11,
+    });
+    expect(efeito.status_tentativa).toBe('EM_ANDAMENTO');
+    expect(proxima.id).toBe(11);
+    expect(proxima).not.toHaveProperty('resposta_correta');
+  });
+
+  it('usa item PULO na última questão finalizando a tentativa com VITORIA e recompensas', async () => {
+    buscarPersonagemPorId.mockResolvedValueOnce({
+      id: 1,
+      usuario_id: 10,
+      vida_atual: 100,
+      vida_maxima: 100,
+      xp_atual: 50,
+      moedas: 60,
+    });
+    buscarTentativaAtivaDoPersonagem.mockResolvedValueOnce({
+      id: 8,
+      sala_id: 1,
+      vida_restante: 80,
+      questao_atual_id: 15,
+      pulos_restantes: 1,
+      salas_desafio: { id: 1, boss_final: false, xp_recompensa: 100, moedas_recompensa: 50 },
+    });
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 7,
+      quantidade: 1,
+      itens: { id: 3, nome: 'Vale Pulo', tipo_efeito: 'PULO', valor_efeito: 1 },
+    });
+    buscarProximaQuestaoDaSala.mockResolvedValueOnce(null);
+    consumirItemTransacao.mockResolvedValueOnce(null);
+
+    const resultado = await service.usarItem(1, 7, 10);
+    const efeito = resultado.efeito_aplicado as Record<string, unknown>;
+
+    expect(consumirItemTransacao).toHaveBeenCalledWith(1, 7, 0, undefined, 8, undefined, undefined, {
+      novoStatusTentativa: 'VITORIA',
+      finalizarTentativa: true,
+      recompensaVitoria: { xpAtual: 150, moedas: 110, rankId: 2 },
+    });
+    expect(efeito.status_tentativa).toBe('VITORIA');
+    expect(efeito.proxima_questao).toBeNull();
+  });
+
+  it('permite usar item PULO com modo_pulo CREDITAR apenas somando pulos', async () => {
+    buscarPersonagemPorId.mockResolvedValueOnce({
+      id: 1,
+      usuario_id: 10,
+      vida_atual: 100,
+      vida_maxima: 100,
+    });
+    buscarTentativaAtivaDoPersonagem.mockResolvedValueOnce({
+      id: 8,
+      sala_id: 1,
+      vida_restante: 80,
+      questao_atual_id: 10,
+      pulos_restantes: 1,
+      salas_desafio: { id: 1, boss_final: false },
+    });
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 7,
+      quantidade: 1,
+      itens: { id: 3, nome: 'Vale Pulo', tipo_efeito: 'PULO', valor_efeito: 1 },
+    });
+    consumirItemTransacao.mockResolvedValueOnce(null);
+
+    const resultado = await service.usarItem(1, 7, 10, { modo_pulo: 'CREDITAR' });
+    const efeito = resultado.efeito_aplicado as Record<string, unknown>;
+
+    expect(consumirItemTransacao).toHaveBeenCalledWith(1, 7, 0, undefined, 8, undefined, 2);
+    expect(efeito.pulos_restantes).toBe(2);
+  });
+
+  it('usa item DICA retornando dica_texto da questão atual', async () => {
+    buscarPersonagemPorId.mockResolvedValueOnce({
+      id: 1,
+      usuario_id: 10,
+      vida_atual: 100,
+      vida_maxima: 100,
+    });
+    buscarTentativaAtivaDoPersonagem.mockResolvedValueOnce({
+      id: 8,
+      sala_id: 1,
+      vida_restante: 80,
+      questao_atual_id: 10,
+      salas_desafio: { id: 1, boss_final: false },
+      quiz_questoes: {
+        id: 10,
+        resposta_correta: 'B',
+        dica_texto: 'Pensar em POST para criação.',
+      },
+    });
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 9,
+      quantidade: 1,
+      itens: { id: 5, nome: 'Pergaminho da Dica', tipo_efeito: 'DICA', valor_efeito: 1 },
+    });
+    consumirItemTransacao.mockResolvedValueOnce(null);
+
+    const resultado = await service.usarItem(1, 9, 10);
+    const efeito = resultado.efeito_aplicado as Record<string, unknown>;
+
+    expect(efeito.questao_id).toBe(10);
+    expect(efeito.dica).toBe('Pensar em POST para criação.');
+  });
+
+  it('lança erro ao usar ELIMINAR_DUAS, PULO ou DICA sem tentativa/questão ativa', async () => {
+    buscarPersonagemPorId.mockResolvedValue({
+      id: 1,
+      usuario_id: 10,
+      vida_atual: 100,
+      vida_maxima: 100,
+    });
+    buscarTentativaAtivaDoPersonagem.mockResolvedValue(null);
+
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 6,
+      quantidade: 1,
+      itens: { id: 2, nome: 'Cartas (Elimina 2)', tipo_efeito: 'ELIMINAR_DUAS', valor_efeito: 2 },
+    });
+    await expect(service.usarItem(1, 6, 10)).rejects.toThrow(BadRequestException);
+
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 7,
+      quantidade: 1,
+      itens: { id: 3, nome: 'Vale Pulo', tipo_efeito: 'PULO', valor_efeito: 1 },
+    });
+    await expect(service.usarItem(1, 7, 10)).rejects.toThrow(BadRequestException);
+
+    buscarPorIdEPersonagem.mockResolvedValueOnce({
+      id: 9,
+      quantidade: 1,
+      itens: { id: 5, nome: 'Pergaminho da Dica', tipo_efeito: 'DICA', valor_efeito: 1 },
+    });
+    await expect(service.usarItem(1, 9, 10)).rejects.toThrow(BadRequestException);
   });
 });

@@ -283,5 +283,65 @@ export class TentativasSalaService {
 
     return this.LogicaJogo(data);
   }
+
+  async pularQuestao(tentativaId: number, usuarioId: number) {
+    const tentativa = await this.findById(tentativaId);
+    const personagem = await this.repository.buscarPersonagemPorTentativaId(tentativaId);
+    const sala = await this.repository.buscarSalaPorTentativaId(tentativaId);
+
+    if (!personagem) {
+      throw new NotFoundException('Personagem informado não foi encontrado.');
+    }
+
+    if (personagem.usuario_id !== usuarioId) {
+      throw new ForbiddenException('Essa tentativa não pertence a você.');
+    }
+
+    if (!sala) {
+      throw new NotFoundException('Sala não encontrada.');
+    }
+
+    if (tentativa.status !== 'EM_ANDAMENTO') {
+      throw new BadRequestException('Só é possível pular questão em uma tentativa em andamento.');
+    }
+
+    if ((tentativa.pulos_restantes ?? 0) <= 0) {
+      throw new BadRequestException('Você não possui pulos restantes nesta tentativa.');
+    }
+
+    const pulosRestantes = (tentativa.pulos_restantes ?? 0) - 1;
+    const proximaQuestao = await this.repository.buscarProximaQuestao(
+      sala.id,
+      tentativa.questao_atual_id ?? 0,
+    );
+
+    if (proximaQuestao) {
+      const { resposta_correta: _oculta, ...questaoSemResposta } = proximaQuestao;
+      await this.repository.atualizar(tentativaId, {
+        questao_atual_id: proximaQuestao.id,
+        pulos_restantes: pulosRestantes,
+      });
+
+      return {
+        message: 'Questão pulada com sucesso.',
+        pulos_restantes: pulosRestantes,
+        status: 'EM_ANDAMENTO',
+        proxima_questao: questaoSemResposta,
+      };
+    }
+
+    await this.repository.atualizar(tentativaId, {
+      status: 'VITORIA',
+      pulos_restantes: pulosRestantes,
+    });
+    await this.darRecompensa(personagem, sala, tentativa.id);
+
+    return {
+      message: 'Última questão pulada! Parabéns, você venceu a fase.',
+      pulos_restantes: pulosRestantes,
+      status: 'VITORIA',
+      proxima_questao: null,
+    };
+  }
 }
 

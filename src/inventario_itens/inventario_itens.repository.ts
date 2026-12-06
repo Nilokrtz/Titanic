@@ -34,6 +34,22 @@ export class InventarioItensRepository {
     });
   }
 
+  async buscarQuestaoPorId(questaoId: number) {
+    return this.prisma.quiz_questoes.findUnique({
+      where: { id: questaoId },
+    });
+  }
+
+  async buscarProximaQuestaoDaSala(salaId: number, depoisDaQuestaoId = 0) {
+    return this.prisma.quiz_questoes.findFirst({
+      where: {
+        sala_id: salaId,
+        id: { gt: depoisDaQuestaoId },
+      },
+      orderBy: { id: 'asc' },
+    });
+  }
+
   async buscarPorIdEPersonagem(id: number, personagemId: number) {
     return this.prisma.inventario_itens.findFirst({
       where: {
@@ -108,6 +124,7 @@ export class InventarioItensRepository {
       },
       include: {
         salas_desafio: true,
+        quiz_questoes: true,
       },
     });
   }
@@ -210,27 +227,59 @@ export class InventarioItensRepository {
     tentativaId?: number,
     novaVidaTentativa?: number,
     novosPulosTentativa?: number,
+    opcoesExtra?: {
+      novaQuestaoAtualId?: number;
+      novoStatusTentativa?: 'EM_ANDAMENTO' | 'VITORIA';
+      finalizarTentativa?: boolean;
+      recompensaVitoria?: {
+        xpAtual: number;
+        moedas: number;
+        rankId: number;
+      };
+    },
   ) {
     return this.prisma.$transaction(async (tx) => {
+      const dadosPersonagem: Prisma.personagensUpdateInput = {};
       if (novaVidaPersonagem !== undefined) {
+        dadosPersonagem.vida_atual = novaVidaPersonagem;
+      }
+      if (opcoesExtra?.recompensaVitoria) {
+        dadosPersonagem.xp_atual = opcoesExtra.recompensaVitoria.xpAtual;
+        dadosPersonagem.moedas = opcoesExtra.recompensaVitoria.moedas;
+        dadosPersonagem.ranks = { connect: { id: opcoesExtra.recompensaVitoria.rankId } };
+      }
+
+      if (Object.keys(dadosPersonagem).length > 0) {
         await tx.personagens.update({
           where: { id: personagemId },
-          data: { vida_atual: novaVidaPersonagem },
+          data: dadosPersonagem,
         });
       }
 
-      if (tentativaId && novaVidaTentativa !== undefined) {
-        await tx.tentativas_sala.update({
-          where: { id: tentativaId },
-          data: { vida_restante: novaVidaTentativa },
-        });
-      }
+      if (tentativaId) {
+        const dadosTentativa: Prisma.tentativas_salaUpdateInput = {};
+        if (novaVidaTentativa !== undefined) {
+          dadosTentativa.vida_restante = novaVidaTentativa;
+        }
+        if (novosPulosTentativa !== undefined) {
+          dadosTentativa.pulos_restantes = novosPulosTentativa;
+        }
+        if (opcoesExtra?.novaQuestaoAtualId !== undefined) {
+          dadosTentativa.quiz_questoes = { connect: { id: opcoesExtra.novaQuestaoAtualId } };
+        }
+        if (opcoesExtra?.novoStatusTentativa !== undefined) {
+          dadosTentativa.status = opcoesExtra.novoStatusTentativa;
+        }
+        if (opcoesExtra?.finalizarTentativa) {
+          dadosTentativa.finalizado_em = new Date();
+        }
 
-      if (tentativaId && novosPulosTentativa !== undefined) {
-        await tx.tentativas_sala.update({
-          where: { id: tentativaId },
-          data: { pulos_restantes: novosPulosTentativa },
-        });
+        if (Object.keys(dadosTentativa).length > 0) {
+          await tx.tentativas_sala.update({
+            where: { id: tentativaId },
+            data: dadosTentativa,
+          });
+        }
       }
 
       if (quantidadeRestante > 0) {
