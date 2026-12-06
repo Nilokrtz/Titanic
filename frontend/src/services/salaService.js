@@ -138,3 +138,22 @@ export async function removerSala(id) {
 
   return { mensagem: "Sala de desafio removida com sucesso." };
 }
+
+export async function listarTentativasVitoria(personagemId) {
+  if (!USE_MOCK) {
+    return apiRequest("/personagens/" + personagemId + "/tentativas?status=VITORIA&limit=100");
+  }
+
+  await simularAtraso();
+  const db = lerBancoMock();
+  const tentativas = (db.tentativas || []).filter(
+    (t) => t.personagem_id === Number(personagemId) && t.status === "VITORIA",
+  );
+
+  return {
+    items: tentativas,
+    page: 1,
+    limit: 100,
+    total: tentativas.length,
+  };
+}
