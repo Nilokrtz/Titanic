@@ -16,13 +16,13 @@ const IMAGENS_HEROI = {
 }
 
 const posicoesPortas = [
-  { x: 7.5, y: 49 },
-  { x: 21.3, y: 49 },
-  { x: 35.1, y: 49 },
-  { x: 48.8, y: 49 },
-  { x: 62.6, y: 49 },
-  { x: 76.3, y: 49 },
-  { x: 91.2, y: 48 },
+  { x: 7.5, y: 40.3 },
+  { x: 21.3, y: 40.3 },
+  { x: 35.1, y: 40.3 },
+  { x: 48.8, y: 40.3 },
+  { x: 62.6, y: 40.3 },
+  { x: 76.3, y: 40.3 },
+  { x: 91.2, y: 39.1 },
 ]
 
 function Hub() {
@@ -35,7 +35,7 @@ function Hub() {
   const [itensMao, setItensMao] = useState([])
   const [salas, setSalas] = useState([])
   const [salasConcluidas, setSalasConcluidas] = useState([])
-  const [posicao, setPosicao] = useState({ x: 50, y: 80 })
+  const [posicao, setPosicao] = useState({ x: 50, y: 76 })
   const [movendo, setMovendo] = useState(false)
 
   useEffect(() => {
@@ -95,7 +95,7 @@ function Hub() {
   }
 
   function entrarNaSala(sala, pos) {
-    deslizarPara(pos.x, 63, '/salas', { salaId: sala.id, sala })
+    deslizarPara(pos.x, 56, '/salas', { salaId: sala.id, sala })
   }
 
   const nivelJogador = rankAtual?.nivel_acesso ?? 1
@@ -110,12 +110,16 @@ function Hub() {
         itensMao={itensMao}
       />
 
-      <main className="flex flex-1 items-center justify-center p-2">
+      <main className="flex flex-1 items-center justify-center">
         <div
-          className="relative aspect-video w-full max-w-6xl overflow-hidden border-[3px] border-[#3d315e] bg-[#120c22] bg-cover bg-center"
-          style={{ backgroundImage: "url('/img/hub_fundo_limpo.png')" }}
+          className="relative aspect-[16/7.7] w-full overflow-hidden border-y-[3px] border-[#3d315e] bg-[#120c22] bg-no-repeat"
+          style={{
+            backgroundImage: "url('/img/hub_fundo_limpo.png')",
+            backgroundSize: '100% 117.1%',
+            backgroundPosition: 'center bottom',
+          }}
         >
-          <div className="absolute left-1/2 top-[26%] -translate-x-1/2 -translate-y-1/2 border-2 border-[#7c4d2b] bg-[#5c361d] px-4 py-1 text-[10px] text-[#e8b964]">
+          <div className="absolute left-1/2 top-[13.3%] -translate-x-1/2 -translate-y-1/2 border-2 border-[#7c4d2b] bg-[#5c361d] px-4 py-1 text-[10px] text-[#e8b964]">
             CORREDOR DAS SALAS
           </div>
 
@@ -146,30 +150,30 @@ function Hub() {
           <button
             type="button"
             disabled={movendo}
-            onClick={() => deslizarPara(12, 80, '/loja')}
-            className="absolute left-[9.5%] top-[78%] h-[28%] w-[18%] -translate-x-1/2 -translate-y-1/2 cursor-pointer border-2 border-transparent hover:border-[#e8b964]"
-          >
-            <span className="absolute left-1/2 top-[2%] -translate-x-1/2 text-[10px] font-bold text-[#e8b964]">
-              LOJA
-            </span>
-          </button>
+            onClick={() => deslizarPara(12, 76, '/loja')}
+            className="absolute left-[9%] top-[76%] h-[38%] w-[18%] -translate-x-1/2 -translate-y-1/2 cursor-pointer border-2 border-transparent hover:border-[#e8b964]"
+          ></button>
+
+          <span className="pointer-events-none absolute left-[9%] top-[58.3%] -translate-x-1/2 -translate-y-1/2 text-[10px] font-bold text-[#e8b964]">
+            LOJA
+          </span>
 
           <button
             type="button"
             disabled={movendo}
-            onClick={() => deslizarPara(88, 80, '/cassino')}
-            className="absolute left-[88%] top-[78%] h-[28%] w-[20%] -translate-x-1/2 -translate-y-1/2 cursor-pointer border-2 border-transparent hover:border-[#e8b964]"
-          >
-            <span className="absolute left-1/2 top-[2%] -translate-x-1/2 text-[10px] font-bold text-[#e8b964]">
-              CASSINO
-            </span>
-          </button>
+            onClick={() => deslizarPara(88, 76, '/cassino')}
+            className="absolute left-[88%] top-[76%] h-[38%] w-[20%] -translate-x-1/2 -translate-y-1/2 cursor-pointer border-2 border-transparent hover:border-[#e8b964]"
+          ></button>
+
+          <span className="pointer-events-none absolute left-[88%] top-[59.1%] -translate-x-1/2 -translate-y-1/2 text-[10px] font-bold text-[#e8b964]">
+            CASSINO
+          </span>
 
           <img
             src={heroiImagem}
             alt={personagem?.nome || 'Herói'}
             style={{ left: posicao.x + '%', top: posicao.y + '%' }}
-            className="pointer-events-none absolute z-30 h-20 w-20 -translate-x-1/2 -translate-y-1/2 object-contain transition-all duration-700 [image-rendering:pixelated]"
+            className="pointer-events-none absolute z-30 h-[24%] w-auto -translate-x-1/2 -translate-y-1/2 object-contain transition-all duration-700 [image-rendering:pixelated]"
           />
         </div>
       </main>
@@ -183,7 +187,7 @@ function Hub() {
           <button
             type="button"
             disabled={movendo}
-            onClick={() => deslizarPara(12, 80, '/loja')}
+            onClick={() => deslizarPara(12, 76, '/loja')}
             className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-1.5 text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
           >
             Loja
@@ -192,7 +196,7 @@ function Hub() {
           <button
             type="button"
             disabled={movendo}
-            onClick={() => deslizarPara(88, 80, '/cassino')}
+            onClick={() => deslizarPara(88, 76, '/cassino')}
             className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-1.5 text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
           >
             Cassino
