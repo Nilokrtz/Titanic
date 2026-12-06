@@ -19,6 +19,7 @@ import Ranking from './pages/Ranking.jsx';
 import Conquistas from './pages/Conquistas.jsx';
 import EasterEgg from './pages/EasterEgg.jsx';
 import Vitoria from './pages/Vitoria';
+import Derrota from './pages/Derrota';
 
 function App() {
   return (
@@ -135,6 +136,16 @@ function App() {
              <ProtectedRoute>
                <AppLayout>
                  <Vitoria />
+               </AppLayout>
+             </ProtectedRoute>
+             }
+            />
+            <Route
+            path="/derrota"
+             element={
+             <ProtectedRoute>
+               <AppLayout>
+                 <Derrota />
                </AppLayout>
              </ProtectedRoute>
              }
