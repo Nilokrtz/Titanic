@@ -26,6 +26,7 @@ import Vitoria from './pages/Vitoria'
 import Derrota from './pages/Derrota'
 import Loja from './pages/Loja.jsx'
 import AdminEspecializacoes from './pages/AdminEspecializacoes.jsx';
+import AdminConquistas from './pages/AdminConquistas.jsx';
 
 function App() {
   return (
@@ -240,6 +241,16 @@ function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <AdminEspecializacoes />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/conquistas"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminConquistas />
                 </AppLayout>
               </ProtectedRoute>
             }
