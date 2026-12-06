@@ -3,6 +3,7 @@ import { AuthProvider } from './components/contexts/AuthContext.jsx'
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx'
 import AppLayout from './components/layout/AppLayout.jsx'
 import Titulo from './pages/Titulo.jsx'
+import { AudioProvider } from './contexts/AudioContext.jsx' 
 import Hub from './pages/Hub.jsx'
 import Login from './pages/Login.jsx'
 import Cadastro from './pages/Cadastro.jsx'
@@ -24,9 +25,10 @@ import Loja from './pages/Loja.jsx'
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+    <AudioProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
           <Route path="/" element={<Titulo />} />
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
@@ -181,9 +183,10 @@ function App() {
               </ProtectedRoute>
             }
           />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </AudioProvider>
   )
 }
 
