@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react'
+import NpcDialogueBox from '../components/NpcDialogueBox.jsx'
 import { apostarCassino, listarCassino } from '../services/cassinoService.js'
 import { buscarMeuPersonagem } from '../services/personagemService.js'
-
-const valoresAposta = [10, 20, 50, 100]
 
 function Cassino() {
   const [personagem, setPersonagem] = useState(null)
   const [opcoes, setOpcoes] = useState([])
-  const [valorAposta, setValorAposta] = useState(20)
   const [falaNpc, setFalaNpc] = useState(
-    'Bem-vindo ao Cassino! Escolha quanto quer apostar e aperte o botão para tentar a sorte.',
+    'Bem-vindo ao Cassino! Cada jogada custa 20 moedas. Aperte o botão e tente a sorte!',
   )
   const [resultado, setResultado] = useState(null)
   const [apostando, setApostando] = useState(false)
@@ -32,7 +30,7 @@ function Cassino() {
     setApostando(true)
 
     try {
-      const resposta = await apostarCassino(personagem.id, valorAposta)
+      const resposta = await apostarCassino(personagem.id)
       setResultado(resposta)
       setPersonagem({ ...personagem, moedas: resposta.moedas_restantes })
 
@@ -40,14 +38,14 @@ function Cassino() {
         if (resposta.moedas_restantes <= 0) {
           setFalaNpc('Que azar! Você perdeu todas as suas moedas!')
         } else {
-          setFalaNpc('Não foi dessa vez... Quer tentar mais uma rodada?')
+          setFalaNpc('Não foi dessa vez... Quer tentar mais uma rodada de 20 moedas?')
         }
       } else {
         setFalaNpc('Bela jogada! A sorte está do seu lado hoje!')
       }
     } catch (e) {
       setErro(e.message || 'Não foi possível realizar a aposta.')
-      setFalaNpc('Ei! Você precisa de moedas suficientes para fazer essa aposta.')
+      setFalaNpc('Ei! Você precisa de pelo menos 20 moedas para jogar aqui.')
     } finally {
       setApostando(false)
     }
@@ -61,18 +59,20 @@ function Cassino() {
       className="tela-fundo fonte-pixel flex min-h-screen flex-col items-center gap-5 px-4 py-8"
       style={{ backgroundImage: "url('/img/cassino.jpg')" }}
     >
-      <div className="caixa-hud flex w-full max-w-3xl flex-col gap-3 px-6 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-base text-[#e8b964] sm:text-xl">CASSINO</h1>
-          <span className="text-xs text-[#7ee787]">
-            MOEDAS: {personagem ? personagem.moedas ?? 0 : 0}
-          </span>
-        </div>
+      <div className="caixa-hud flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 px-6 py-4">
+        <h1 className="text-base text-[#e8b964] sm:text-xl">CASSINO</h1>
+        <span className="text-xs text-[#7ee787]">
+          MOEDAS: {personagem ? personagem.moedas ?? 0 : 0}
+        </span>
+      </div>
 
-        <div className="border-2 border-[#6d5fa3] bg-[#120d24] px-4 py-3">
-          <p className="text-[10px] text-[#e8b964]">NPC DO CASSINO:</p>
-          <p className="mt-1 text-[10px] text-[#f5f0e6]">{falaNpc}</p>
-        </div>
+      <div className="w-full max-w-3xl">
+        <NpcDialogueBox
+          nomeNpc="Mestre do Cassino"
+          cargoNpc="NPC do Cassino"
+          avatar="/img/npc_cassino.jpg"
+          texto={falaNpc}
+        />
       </div>
 
       {erro ? (
@@ -88,42 +88,15 @@ function Cassino() {
           <span>7</span>
         </div>
 
-        <div className="flex flex-col items-center gap-2">
-          <label className="text-[10px] text-[#b8b0cc]">VALOR DA APOSTA</label>
-
-          <div className="flex flex-wrap justify-center gap-2">
-            {valoresAposta.map((valor) => (
-              <button
-                key={valor}
-                type="button"
-                onClick={() => setValorAposta(valor)}
-                className={
-                  Number(valorAposta) === valor
-                    ? 'border-2 border-[#e8b964] bg-[#6d5fa3] px-3 py-2 text-[10px] text-[#f5f0e6]'
-                    : 'border-2 border-[#6d5fa3] bg-[#120d24] px-3 py-2 text-[10px] text-[#b8b0cc]'
-                }
-              >
-                {valor}
-              </button>
-            ))}
-          </div>
-
-          <input
-            type="number"
-            min="1"
-            value={valorAposta}
-            onChange={(e) => setValorAposta(Number(e.target.value))}
-            className="campo-pixel mt-1 w-36 px-3 py-2 text-center text-xs"
-          />
-        </div>
+        <p className="text-[10px] text-[#b8b0cc]">APOSTA FIXA: 20 MOEDAS</p>
 
         <button
           type="button"
           onClick={jogar}
           disabled={apostando || !personagem}
-          className="botao-pixel w-full max-w-xs py-4 text-sm"
+          className="botao-pixel w-full max-w-xs py-4 text-xs"
         >
-          {apostando ? 'APOSTANDO...' : 'APOSTAR'}
+          {apostando ? 'APOSTANDO...' : 'APOSTAR (20 MOEDAS)'}
         </button>
       </div>
 
