@@ -16,6 +16,7 @@ import AdminPersonagens from './pages/AdminPersonagens.jsx'
 import AdminDisciplinas from './pages/AdminDisciplinas.jsx'
 import Cassino from './pages/Cassino.jsx'
 import Ranking from './pages/Ranking.jsx';
+import Conquistas from './pages/Conquistas.jsx';
 
 function App() {
   return (
@@ -102,6 +103,16 @@ function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <Ranking />
+                </AppLayout>
+              </ProtectedRoute>
+             }
+           />
+          <Route
+            path="/conquistas"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                   <Conquistas />
                 </AppLayout>
               </ProtectedRoute>
              }
