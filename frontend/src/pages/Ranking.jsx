@@ -1,23 +1,153 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
+import MudancaRank from '../components/MudancaRank.jsx';
+import { buscarMeuPersonagem } from '../services/personagemService.js';
 
-function Ranking() {
-  const [xpAtual] = useState(0);
-  const [rankAtual] = useState('Estagiario');
-
-  const nomePersonagem = 'Aventureiro';
-  const imagemHeroi = '/img/Giulia_Heroina.png';
-
-  let proximoRank = 'Junior';
-  if (xpAtual >= 300) {
-    proximoRank = 'Nivel Maximo Alcancado';
-  } else if (xpAtual >= 200) {
-    proximoRank = 'Senior';
-  } else if (xpAtual >= 100) {
-    proximoRank = 'Pleno';
+function resolverImagemHeroi(dadosPersonagem) {
+  if (dadosPersonagem && dadosPersonagem.imagemUrl) {
+    return dadosPersonagem.imagemUrl;
+  }
+  if (dadosPersonagem && dadosPersonagem.spriteUrl) {
+    return dadosPersonagem.spriteUrl;
+  }
+  if (dadosPersonagem && dadosPersonagem.imagem) {
+    return dadosPersonagem.imagem;
   }
 
-  const etapas = [
+  let referencia = '';
+  if (dadosPersonagem && dadosPersonagem.especializacao) {
+    if (typeof dadosPersonagem.especializacao === 'string') {
+      referencia = dadosPersonagem.especializacao;
+    } else if (dadosPersonagem.especializacao.nome) {
+      referencia = dadosPersonagem.especializacao.nome;
+    } else if (dadosPersonagem.especializacao.titulo) {
+      referencia = dadosPersonagem.especializacao.titulo;
+    }
+  }
+
+  if (!referencia && dadosPersonagem && dadosPersonagem.classe) {
+    if (typeof dadosPersonagem.classe === 'string') {
+      referencia = dadosPersonagem.classe;
+    } else if (dadosPersonagem.classe.nome) {
+      referencia = dadosPersonagem.classe.nome;
+    }
+  }
+
+  if (!referencia && dadosPersonagem && dadosPersonagem.nome) {
+    referencia = dadosPersonagem.nome;
+  }
+
+  const texto = String(referencia).toLowerCase();
+
+  if (texto.includes('clara')) {
+    return '/img/Clara_Heroina.png';
+  }
+  if (texto.includes('caio')) {
+    return '/img/Caio_Heroi.png';
+  }
+  if (texto.includes('gabriel')) {
+    return '/img/Gabriel_Heroi.png';
+  }
+  if (texto.includes('nilo')) {
+    return '/img/Nilo_Heroi.png';
+  }
+  if (texto.includes('giulia')) {
+    return '/img/Giulia_Heroina.png';
+  }
+
+  return '/img/Giulia_Heroina.png';
+}
+
+function Ranking() {
+    const [personagem, setPersonagem] = useState(null);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState('');
+    const [modalAberto, setModalAberto] = useState(false);
+    const [rankAnteriorModal, setRankAnteriorModal] = useState('Estagiario');
+    const [rankNovoModal, setRankNovoModal] = useState('Junior');
+
+    useEffect(function () {
+        async function carregarDados() {
+            setCarregando(true);
+            setErro('');
+
+        try {
+            const dados = await buscarMeuPersonagem();
+            setPersonagem(dados);
+
+            if (dados && dados.rankAtual) {
+                const rankSalvo = localStorage.getItem('ultimo_rank_visto');
+
+            if (!rankSalvo) {
+                localStorage.setItem('ultimo_rank_visto', dados.rankAtual);
+            } else if (rankSalvo !== dados.rankAtual) {
+                setRankAnteriorModal(rankSalvo);
+                setRankNovoModal(dados.rankAtual);
+                setModalAberto(true);
+                localStorage.setItem('ultimo_rank_visto', dados.rankAtual);
+         }
+        }
+    } catch (err) {
+      if (err && err.message) {
+        setErro(err.message);
+      } else {
+        setErro('Nao foi possivel carregar sua trilha de evolucao.');
+      }
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+    carregarDados();
+    }, []);
+
+    function fecharModalRank() {
+        setModalAberto(false);
+    }
+
+    function abrirMedalhaManual(tituloEtapa) {
+        let rankAnterior = 'Estagiario';
+        if (personagem && personagem.rankAtual) {
+            rankAnterior = personagem.rankAtual;
+        }
+
+        setRankAnteriorModal(rankAnterior);
+        setRankNovoModal(tituloEtapa);
+        setModalAberto(true);
+    }
+
+    let nomePersonagem = 'Aventureiro';
+    if (personagem && personagem.nome) {
+        nomePersonagem = personagem.nome;
+    }
+
+    let xpAtual = 0;
+    if (personagem && personagem.xp !== undefined && personagem.xp !== null) {
+     xpAtual = Number(personagem.xp);
+    }
+
+    let rankAtual = 'Estagiario';
+    if (personagem && personagem.rankAtual) {
+     rankAtual = personagem.rankAtual;
+    }
+
+    let proximoRank = 'Junior';
+    let xpProximoNivel = 100;
+
+    if (xpAtual >= 300) {
+     proximoRank = 'Nivel Maximo Alcancado';
+     xpProximoNivel = 300;
+    } else if (xpAtual >= 200) {
+     proximoRank = 'Senior';
+     xpProximoNivel = 300;
+    } else if (xpAtual >= 100) {
+     proximoRank = 'Pleno';
+     xpProximoNivel = 200;
+    }
+
+const imagemHeroi = resolverImagemHeroi(personagem);
+  
+const etapas = [
     {
       id: 'estagiario',
       titulo: 'Estagiario',
@@ -66,6 +196,15 @@ function Ranking() {
 
   return (
     <div className="min-h-screen bg-slate-950 px-4 py-8 text-amber-50 sm:px-8">
+        <MudancaRank
+            aberto={modalAberto}
+            rankAnterior={rankAnteriorModal}
+            rankNovo={rankNovoModal}
+            xpAtual={xpAtual}
+            xpProximoNivel={xpProximoNivel}
+            aoFechar={fecharModalRank}
+        />
+
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
@@ -84,6 +223,21 @@ function Ranking() {
             Voltar ao Hub
           </Link>
         </div>
+
+        {carregando ? (
+          <div className="caixa-hud borda-dourada p-6 text-center text-sm text-amber-200">
+            Carregando informacoes do personagem...
+          </div>
+        ) : null}
+
+        {!carregando && erro ? (
+          <div className="border border-rose-500 bg-rose-950/60 p-6 text-center text-sm text-rose-200">
+            {erro}
+          </div>
+        ) : null}
+
+        {!carregando && !erro ? (
+          <>
 
         <div className="caixa-hud borda-dourada mb-8 flex flex-col justify-between gap-6 p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
@@ -188,16 +342,30 @@ function Ranking() {
                 </div>
 
                 <div className="mt-5 border-t border-slate-800 pt-3">
+                   {etapa.medalha && conquistado ? (
+                        <button
+                          type="button"
+                          onClick={function () {
+                            abrirMedalhaManual(etapa.titulo);
+                          }}
+                          className="w-full border border-amber-400/70 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400 hover:text-slate-950"
+                        >
+                          Ver Medalha
+                        </button>
+                      ) : ( 
                   <p className="text-center text-[11px] text-slate-500">
                     {etapa.rodape}
                   </p>
+                 )} 
                 </div>
               </div>
             );
           })}
+         </div> 
+        </>
+        ) : null}
         </div>
       </div>
-    </div>
   );
 }
 
