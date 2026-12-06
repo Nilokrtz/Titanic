@@ -174,7 +174,7 @@ export async function removerRank(id) {
     });
 }
 
-await simularAtraso();3
+await simularAtraso();
 const db = lerBancoMock();
 const indice = db.ranks.findIndex((entry) => entry.id === Number(id));
 
