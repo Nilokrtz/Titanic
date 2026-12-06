@@ -2,12 +2,8 @@
   0% {
     right: 100%;
   }
-  99.99% {
-    right: 6rem;
-  }
   100% {
-    right: 6rem;
-    transform: scaleX(-1);
+    right: var(--palco-margem, 6rem);
   }
 }
 
@@ -25,10 +21,61 @@
   }
 }
 
+@keyframes cavalo-virar {
+  0% {
+    transform: scaleX(1);
+  }
+  40%,
+  100% {
+    transform: scaleX(-1);
+  }
+}
+
 .cavalo-andando {
-  animation: cavalo-andar 1.6s linear forwards;
+  animation:
+    cavalo-andar 1.6s linear forwards,
+    cavalo-virar 0.5s steps(1, end) 1.6s forwards;
 }
 
 .cavalo-pulando {
   animation: cavalo-pular 1.6s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cavalo-andando {
+    animation:
+      cavalo-andar 0.01s linear forwards,
+      cavalo-virar 0.5s steps(1, end) 0.01s forwards;
+  }
+
+  .cavalo-pulando {
+    animation: none;
+  }
+}
+
+@keyframes levar-dano {
+  0%,
+  100% {
+    transform: translateX(0);
+    filter: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+    filter: drop-shadow(0 0 6px #e5484d) brightness(1.4);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.levou-dano {
+  animation: levar-dano 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levou-dano {
+    animation: none;
+  }
 }

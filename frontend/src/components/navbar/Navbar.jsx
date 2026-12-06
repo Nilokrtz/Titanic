@@ -23,7 +23,10 @@ function Navbar(props) {
         dano={props.sala.dano_base_erro}
         xp={props.sala.xp_recompensa}
         moedas={props.sala.moedas_recompensa}
-        itens={props.personagem.itens_mao}
+        itens={props.mao}
+        onUsarItem={props.onUsarItem}
+        bloqueadoBossFinal={props.sala.boss_final}
+        ocupado={props.ocupado}
       />
     </nav>
   )

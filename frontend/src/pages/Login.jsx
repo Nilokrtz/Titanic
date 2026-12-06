@@ -20,7 +20,7 @@ function Login() {
 
     try {
       await login(email, senha);
-      navigate('/salas');
+      navigate('/hub');
     } catch (e) {
       setErro({
         status: e.status || 500,

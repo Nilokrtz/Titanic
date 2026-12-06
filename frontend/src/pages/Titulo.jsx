@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
 import { useAuth } from '../components/contexts/AuthContext.jsx';
-import { sortearFundo } from '../fundos.js';
+
+const fundo = '/img/fundos/titulo_telhado.png';
 
 function Titulo() {
   const { usuario, logout } = useAuth();
-  const fundo = sortearFundo();
 
   return (
     <div

@@ -3,7 +3,7 @@ import { AuthProvider } from './components/contexts/AuthContext.jsx'
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx'
 import AppLayout from './components/layout/AppLayout.jsx'
 import Titulo from './pages/Titulo.jsx'
-import { AudioProvider } from './contexts/AudioContext.jsx' 
+import { AudioProvider } from './contexts/AudioContext.jsx'
 import Hub from './pages/Hub.jsx'
 import Login from './pages/Login.jsx'
 import Cadastro from './pages/Cadastro.jsx'
@@ -12,28 +12,38 @@ import Configuracoes from './pages/Configuracoes.jsx'
 import AdminUsuarios from './pages/AdminUsuarios.jsx'
 import AdminPerfis from './pages/AdminPerfis.jsx'
 import AdminCassino from './pages/AdminCassino.jsx'
+import AdminSalas from './pages/AdminSalas.jsx'
+import AdminQuestoes from './pages/AdminQuestoes.jsx'
+import AdminTentativas from './pages/AdminTentativas.jsx'
 import SalasDesafio from './pages/SalasDesafio.jsx'
 import AdminPersonagens from './pages/AdminPersonagens.jsx'
 import AdminDisciplinas from './pages/AdminDisciplinas.jsx'
 import Cassino from './pages/Cassino.jsx'
-import Ranking from './pages/Ranking.jsx';
-import Conquistas from './pages/Conquistas.jsx';
-import EasterEgg from './pages/EasterEgg.jsx';
-import Vitoria from './pages/Vitoria';
-import Derrota from './pages/Derrota';
+import Ranking from './pages/Ranking.jsx'
+import Conquistas from './pages/Conquistas.jsx'
+import EasterEgg from './pages/EasterEgg.jsx'
+import Vitoria from './pages/Vitoria'
+import Derrota from './pages/Derrota'
 import Loja from './pages/Loja.jsx'
 import AdminEspecializacoes from './pages/AdminEspecializacoes.jsx';
 
 function App() {
   return (
     <AudioProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
           <Route path="/" element={<Titulo />} />
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
-          <Route path="/selecao-classe" element={<SelecaoClasse />} />
+          <Route
+            path="/selecao-classe"
+            element={
+              <ProtectedRoute>
+                <SelecaoClasse />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin/cassino"
             element={
@@ -44,16 +54,16 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route 
-           path="/loja"
-           element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Loja />
-              </AppLayout>
-            </ProtectedRoute>
-           }
-           />
+          <Route
+            path="/loja"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Loja />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin/perfis"
             element={
@@ -70,6 +80,36 @@ function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <AdminUsuarios />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/salas"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminSalas />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/questoes"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminQuestoes />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/tentativas"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminTentativas />
                 </AppLayout>
               </ProtectedRoute>
             }
@@ -105,6 +145,16 @@ function App() {
             }
           />
           <Route
+            path="/salas/:id"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <SalasDesafio />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/cassino"
             element={
               <ProtectedRoute>
@@ -122,48 +172,48 @@ function App() {
                   <Ranking />
                 </AppLayout>
               </ProtectedRoute>
-             }
-           />
+            }
+          />
           <Route
             path="/conquistas"
             element={
               <ProtectedRoute>
                 <AppLayout>
-                   <Conquistas />
+                  <Conquistas />
                 </AppLayout>
               </ProtectedRoute>
-             }
-           />
+            }
+          />
           <Route
             path="/easter-egg"
-             element={
-             <ProtectedRoute>
-               <AppLayout>
-                 <EasterEgg />
-               </AppLayout>
-             </ProtectedRoute>
-             }
-            />
-            <Route
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <EasterEgg />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/vitoria"
-             element={
-             <ProtectedRoute>
-               <AppLayout>
-                 <Vitoria />
-               </AppLayout>
-             </ProtectedRoute>
-             }
-            />
-            <Route
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Vitoria />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/derrota"
-             element={
-             <ProtectedRoute>
-               <AppLayout>
-                 <Derrota />
-               </AppLayout>
-             </ProtectedRoute>
-             }
-            />
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Derrota />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin/personagens"
             element={
