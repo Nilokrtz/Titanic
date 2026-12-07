@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { useAudio } from '../../hooks/useAudio.js';
-import ModalInventario from '../inventario/ModalInventario.jsx';
+import { useAudio } from '../hooks/useAudio.js';
+import ModalInventario from '../components/inventario/ModalInventario.jsx';
 
 function AppLayout({ children }) {
   const { usuario } = useAuth();
