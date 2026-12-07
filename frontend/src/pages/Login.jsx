@@ -11,7 +11,7 @@ function Login() {
   const [carregando, setCarregando] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
-  const fundo = sortearFundo();
+  const [fundo] = useState(sortearFundo);
 
   async function handleSubmit(evento) {
     evento.preventDefault();

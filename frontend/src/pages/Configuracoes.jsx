@@ -20,7 +20,7 @@ function Configuracoes() {
   const [novaSenha, setNovaSenha] = useState('');
   const [aviso, setAviso] = useState(null);
   const [salvando, setSalvando] = useState(false);
-  const fundo = sortearFundo();
+  const [fundo] = useState(sortearFundo);
   const volumePorcentagem = Math.round(volume * 100);
 
   async function salvarSenha() {
