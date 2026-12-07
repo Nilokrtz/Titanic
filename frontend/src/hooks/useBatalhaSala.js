@@ -1,30 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { buscarSala, listarSalas } from "../services/salaService.js";
-import { buscarMeuPersonagem, listarEspecializacoes } from "../services/personagemService.js";
-import { iniciarTentativa, responderQuestao } from "../services/tentativaService.js";
+import { buscarSala } from "../services/salaService.js";
+import { buscarMeuPersonagem } from "../services/personagemService.js";
+import { iniciarTentativa, responderQuestao, buscarTentativa } from "../services/tentativaService.js";
 import { buscarQuestao } from "../services/questaoService.js";
 import { listarInventario, usarItem } from "../services/inventarioService.js";
 import { montarQuestao } from "../data/questaoMapper.js";
 import { salaParaTela, bossDaSala } from "../data/salaMapper.js";
-import { personagemParaTela, itensParaMao } from "../data/personagemMapper.js";
-import { visualDaSala } from "../data/bosses.js";
+import { personagemParaTela, pocoesParaMaos } from "../data/personagemMapper.js";
 
-function buscarSalaPeloNumero(numeroSala) {
-  return listarSalas({ limit: 50 }).then((resposta) => {
-    const encontrada = (resposta?.items || []).find((sala) => sala.numero_sala === Number(numeroSala));
-    if (!encontrada) {
-      throw new Error("A sala " + numeroSala + " não existe.");
-    }
-    return buscarSala(encontrada.id);
-  });
-}
-
-function useBatalhaSala(numeroSala) {
-  const [sala, setSala] = useState(null);
-  const [boss, setBoss] = useState(null);
-  const [personagem, setPersonagem] = useState(null);
-  const [mao, setMao] = useState([]);
-  const [questao, setQuestao] = useState(null);
+function useBatalhaSala(id) {
+  const [sala, setSala] = useState(data.sala);
+  const [boss, setBoss] = useState(data.boss);
+  const [personagem, setPersonagem] = useState(data.personagem);
+  const [questao, setQuestao] = useState(data.questao);
   const [tentativa, setTentativa] = useState(null);
   const [vida, setVida] = useState(null);
   const [acertos, setAcertos] = useState(0);
@@ -136,41 +124,23 @@ function useBatalhaSala(numeroSala) {
       return;
     }
 
-    setOcupado(true);
-    usarItem(personagem.id, slot.inventarioId, { sala_id: sala.id, tentativa_id: tentativa.id })
-      .then((resposta) => {
-        const efeito = resposta.efeito_aplicado || {};
-        const texto = efeito.dica ? "Dica revelada!" : efeito.detalhe || resposta.mensagem;
-        setFeedback({ tipo: "item", texto: texto, chave: Date.now() });
+    responderQuestao(tentativa.id, questao.id, letra).then((resultado) => {
+      setVida(resultado.vida_restante);
 
-        if (resposta.vida_restante !== undefined) {
-          setVida(resposta.vida_restante);
-        }
+      if (resultado.acertos !== undefined) {
+        setAcertos(resultado.acertos);
+      } else if (resultado.dano_sofrido === 0) {
+        setAcertos(acertos + 1);
+      }
 
-        if (efeito.alternativas_eliminadas) {
-          setEliminadas((antigas) => [...antigas, ...efeito.alternativas_eliminadas]);
-        }
-
-        if (efeito.dica) {
-          setDica(efeito.dica);
-        }
-
-        carregarMao(personagem.id);
-
-        if (efeito.status_tentativa === "VITORIA") {
-          setFim("VITORIA");
-          return null;
-        }
-
-        if (efeito.proxima_questao) {
-          setPulos((antigos) => antigos + 1);
-          return carregarQuestao(efeito.proxima_questao.id);
-        }
-
-        return null;
-      })
-      .catch(mostrarErroDaAcao)
-      .finally(() => setOcupado(false));
+      if (resultado.status === "EM_ANDAMENTO") {
+        carregarProximaQuestao(resultado);
+      } else {
+        setFim(resultado.status);
+      }
+    }).catch((erro) => {
+      setAviso(erro.message);
+    });
   }
 
   const personagemNaTela = personagem && { ...personagem, vida_atual: vida ?? personagem.vida_atual };

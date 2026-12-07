@@ -1,10 +1,36 @@
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { useAudio } from '../hooks/useAudio.js';
+import { useAudio } from '../../hooks/useAudio.js';
+import ModalInventario from '../inventario/ModalInventario.jsx';
 
 function AppLayout({ children }) {
   const { usuario } = useAuth();
-  const { muted, musicaTocando, startMusic, stopMusic, toggleMute } = useAudio();
+  const {
+    muted,
+    musicaTocando,
+    startMusic,
+    stopMusic,
+    trocarMusica,
+    playSfx,
+    toggleMute,
+  } = useAudio();
+  const location = useLocation();
+  const [inventarioAberto, setInventarioAberto] = useState(false);
+
+  useEffect(() => {
+    const rota = location.pathname;
+    if (rota.startsWith('/salas')) {
+      trocarMusica('batalha');
+    } else if (rota === '/cassino') {
+      trocarMusica('cassino');
+    } else if (rota === '/derrota') {
+      stopMusic();
+      playSfx('morte');
+    } else {
+      trocarMusica('padrao');
+    }
+  }, [location.pathname, trocarMusica, stopMusic, playSfx]);
 
   function alternarMusica() {
     if (musicaTocando) {
@@ -28,9 +54,13 @@ function AppLayout({ children }) {
           <Link to="/loja" className="hover:text-amber-200">
             Loja
           </Link>
-          <Link to="/inventario" className="hover:text-amber-200">
+          <button
+            type="button"
+            onClick={() => setInventarioAberto(true)}
+            className="hover:text-amber-200"
+          >
             Inventario
-          </Link>
+          </button>
           <Link to="/salas" className="hover:text-amber-200">
             Salas
           </Link>
@@ -76,6 +106,11 @@ function AppLayout({ children }) {
       </header>
 
       <main className="flex-1">{children}</main>
+
+      <ModalInventario
+        aberto={inventarioAberto}
+        aoFechar={() => setInventarioAberto(false)}
+      />
     </div>
   );
 }
