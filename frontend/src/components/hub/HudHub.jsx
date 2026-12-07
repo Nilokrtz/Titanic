@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router'
+import IconeItem from '../IconeItem.jsx'
+import BotaoMochila from './BotaoMochila.jsx'
 
 const slots = [0, 1]
 
@@ -45,7 +47,7 @@ function HudHub(props) {
   const itensNaMao = montarSlots(props.itensMao)
 
   return (
-    <div className="fonte-pixel flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#3d315e] bg-[#120c22] px-4 py-2.5 text-[#f5f0e6]">
+    <div className="fonte-pixel flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#3d315e] bg-[#120c22] py-2.5 pl-4 pr-16 text-[#f5f0e6]">
       <div className="flex items-center gap-3">
         <div className="h-12 w-12 shrink-0 overflow-hidden border-2 border-[#e8b964] bg-[#1a1430]">
           <img
@@ -59,9 +61,14 @@ function HudHub(props) {
           <p className="text-xs text-[#f5f0e6]">
             {personagem.nome || 'DevMaster'}
           </p>
-          <span className="w-fit border border-[#e8b964] bg-[#2a2146] px-2 py-0.5 text-[9px] uppercase text-[#e8b964]">
+          <button
+            type="button"
+            onClick={() => navigate('/ranking')}
+            title="Ver trilha de evolução (Ranking)"
+            className="w-fit border border-[#e8b964] bg-[#2a2146] px-2 py-0.5 text-[9px] uppercase text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
+          >
             {rankNome}
-          </span>
+          </button>
         </div>
       </div>
 
@@ -124,19 +131,27 @@ function HudHub(props) {
                 className="flex h-9 w-9 items-center justify-center border-2 border-[#6d5fa3] bg-[#0b0912]"
               >
                 {item ? (
-                  <span className="text-center text-[8px] leading-tight text-[#e8b964]">
-                    {item.nome.slice(0, 4)}
-                  </span>
+                  <IconeItem tipo={(item.tipo_efeito || '').toUpperCase()} />
                 ) : (
                   <span className="text-[10px] text-[#4c3e67]">-</span>
                 )}
               </div>
             )
           })}
+
+          <BotaoMochila onClick={props.onAbrirInventario} />
         </div>
       </div>
 
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => navigate('/ranking')}
+          className="border-2 border-[#6d5fa3] bg-[#1a1430] px-3 py-1.5 text-[10px] text-[#f5f0e6] hover:border-[#e8b964] hover:text-[#e8b964]"
+        >
+          Ranking
+        </button>
+
         <button
           type="button"
           onClick={() => navigate('/conquistas')}

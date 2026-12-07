@@ -48,10 +48,17 @@ export class TentativasSalaService {
       throw new BadRequestException('Essa sala ainda não tem questões.');
     }
 
+    const vidaMaxima = Math.min(personagem.vida_maxima ?? 100, 100);
+    let vidaInicial = Math.min(personagem.vida_atual ?? vidaMaxima, vidaMaxima);
+    if (vidaInicial <= 0) {
+      vidaInicial = vidaMaxima;
+      await this.repository.atualizarVidaPersonagem(personagem.id, vidaInicial);
+    }
+
     return this.repository.criar({
       ...data,
       questao_atual_id: primeiraQuestao.id,
-      vida_restante: 100,
+      vida_restante: vidaInicial,
       status: 'EM_ANDAMENTO',
       acertos: 0,
       erros: 0,
@@ -186,6 +193,11 @@ export class TentativasSalaService {
 
       const dano = await this.CalcularDanoBaseadoNaEspecializacao(data);
       const tentativaAtualizada = await this.verificaSeUsuarioEstaVivo(data, dano);
+
+      const vidaMaxima = Math.min(personagem.vida_maxima ?? 100, 100);
+      const vidaDoHud =
+        tentativaAtualizada.status === 'DERROTA' ? vidaMaxima : tentativaAtualizada.vida_restante;
+      await this.repository.atualizarVidaPersonagem(personagem.id, vidaDoHud);
       const progresso = {
         dano_sofrido: dano,
         vida_restante: tentativaAtualizada.vida_restante,

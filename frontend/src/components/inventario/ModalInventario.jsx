@@ -24,7 +24,7 @@ function ModalInventario({ aberto, aoFechar }) {
   return (
     <div
       onClick={aoFechar}
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
     >
       <div
         onClick={(evento) => evento.stopPropagation()}

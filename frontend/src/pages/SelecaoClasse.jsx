@@ -7,37 +7,68 @@ import {
 } from '../services/personagensService.js';
 import { sortearFundo } from '../fundos.js';
 
+const IMAGEM_DA_CLASSE = {
+  back_end: '/img/Nilo_Heroi.png',
+};
 
 function SelecaoClasse() {
   const [classes, setClasses] = useState([]);
   const [escolhida, setEscolhida] = useState(null);
   const [nome, setNome] = useState('');
   const [erro, setErro] = useState(null);
+  const [erroCarregamento, setErroCarregamento] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const navigate = useNavigate();
   const [fundo] = useState(sortearFundo);
 
+  function buscarClasses(ativoRef = { current: true }) {
+    return listarEspecializacoes()
+      .then((lista) => {
+        if (ativoRef.current) {
+          setClasses(Array.isArray(lista) ? lista : []);
+          setErroCarregamento(null);
+        }
+      })
+      .catch((e) => {
+        if (ativoRef.current) {
+          setClasses([]);
+          setErroCarregamento({
+            status: e?.status || 0,
+            mensagem: e?.message || 'Nao foi possivel carregar as classes.',
+          });
+        }
+      })
+      .finally(() => {
+        if (ativoRef.current) {
+          setCarregando(false);
+        }
+      });
+  }
+
+  function carregarClasses() {
+    setCarregando(true);
+    setErroCarregamento(null);
+    buscarClasses();
+  }
+
   useEffect(() => {
+    const ativo = { current: true };
+
     buscarMeuPersonagem()
       .then((resposta) => {
-        if (resposta && resposta.items && resposta.items.length > 0) {
+        if (ativo.current && resposta && resposta.items && resposta.items.length > 0) {
           navigate('/hub');
         }
       })
       .catch(() => {});
 
-    listarEspecializacoes()
-      .then((lista) => {
-        setClasses(lista);
-      })
-      .catch(() => {
-        setClasses([]);
-      })
-      .finally(() => {
-        setCarregando(false);
-      });
-  }, []);
+    buscarClasses(ativo);
+
+    return () => {
+      ativo.current = false;
+    };
+  }, [navigate]);
 
   async function confirmar() {
     if (!nome) {
@@ -115,6 +146,37 @@ function SelecaoClasse() {
         <p className="text-[10px] text-[#b8b0cc]">CARREGANDO CLASSES...</p>
       ) : null}
 
+      {!carregando && erroCarregamento ? (
+        <div className="caixa-hud flex flex-wrap items-center justify-between gap-4 border-[3px] border-[#e5484d] bg-[#2a1216] px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-[#e5484d]">{erroCarregamento.status}</span>
+            <span className="text-[10px] text-[#f5c2c5]">{erroCarregamento.mensagem}</span>
+          </div>
+          <button
+            type="button"
+            onClick={carregarClasses}
+            className="botao-pixel px-4 py-2 text-[10px]"
+          >
+            TENTAR NOVAMENTE
+          </button>
+        </div>
+      ) : null}
+
+      {!carregando && !erroCarregamento && classes.length === 0 ? (
+        <div className="caixa-hud flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <p className="text-[10px] text-[#b8b0cc]">
+            Nenhuma classe encontrada. Verifique se o backend e o seed do banco estao ativos.
+          </p>
+          <button
+            type="button"
+            onClick={carregarClasses}
+            className="botao-pixel px-4 py-2 text-[10px]"
+          >
+            TENTAR NOVAMENTE
+          </button>
+        </div>
+      ) : null}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
         {classes.map((item) => (
           <button
@@ -127,7 +189,7 @@ function SelecaoClasse() {
             }
           >
             <img
-              src={`/sprites/${item.nome}/frente.png`}
+              src={IMAGEM_DA_CLASSE[item.nome] || `/sprites/${item.nome}/frente.png`}
               alt={item.nome}
               className="absolute bottom-0 left-1/2 h-[430px] -translate-x-1/2 [image-rendering:pixelated]"
             />

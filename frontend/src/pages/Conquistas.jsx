@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { buscarProgressoConquistas, listarConquistas } from '../services/conquistaService.js';
 import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js';
+import ConquistaBadge from '../components/ConquistaBadge.jsx';
 
 const IMAGENS_HEROI = {
   front_end: '/img/Clara_Heroina.png',
@@ -88,7 +89,7 @@ function Conquistas() {
       setErro('');
 
       try {
-        const respostaTodas = await listarConquistas();
+        const respostaTodas = await listarConquistas({ page: 1, limit: 100 });
         const todas = Array.isArray(respostaTodas) ? respostaTodas : (respostaTodas.dados || respostaTodas.items || []);
 
         const resEspec = await listarEspecializacoes().catch(function () { 
@@ -107,17 +108,28 @@ function Conquistas() {
           progresso = await buscarProgressoConquistas(dadosPersonagem.id);
         }
 
-        const listaProgresso = Array.isArray(progresso) ? progresso : (progresso.conquistas || progresso.dados || []);
+        const listaProgresso = Array.isArray(progresso)
+        ? progresso
+        : (progresso && (progresso.conquistas || progresso.dados || progresso.items)) || [];
         const idsDesbloqueados = [];
 
         for (let i = 0; i < listaProgresso.length; i++) {
-          const item = listaProgresso[i];
-          if (item && (item.desbloqueada === true || item.conquistada === true || item.conquistaId)) {
-            idsDesbloqueados.push(item.conquistaId || item.id);
+        const item = listaProgresso[i];
+        if (
+         item &&
+          (item.progresso === true ||
+          item.status === 'DESBLOQUEADA' ||
+          item.desbloqueada === true ||
+          item.conquistada === true)
+          ) {
+          idsDesbloqueados.push(item.conquistaId || item.id);
           }
         }
 
-        const vistosSalvos = JSON.parse(localStorage.getItem('conquistas_vistas') || '[]');
+        const chaveVistas = dadosPersonagem && dadosPersonagem.id
+          ? `conquistas_vistas_${dadosPersonagem.id}`
+          : 'conquistas_vistas';
+        const vistosSalvos = JSON.parse(localStorage.getItem(chaveVistas) || '[]');
         let novaConquista = null;
         let abriuMegaBrain = false;
 
@@ -132,7 +144,7 @@ function Conquistas() {
 
           if (conquistada && !vistosSalvos.includes(c.id)) {
             vistosSalvos.push(c.id);
-            novaConquista = { nome: nome, icone: icone };
+            novaConquista = { nome: nome, descricao: c.descricao || '', icone: icone, conquistada: true, };
             if (nome.toLowerCase().includes('megabrain')) {
               abriuMegaBrain = true;
             }
@@ -147,7 +159,7 @@ function Conquistas() {
           };
         });
 
-        localStorage.setItem('conquistas_vistas', JSON.stringify(vistosSalvos));
+        localStorage.setItem(chaveVistas, JSON.stringify(vistosSalvos));
         setConquistas(listaMontada);
 
         if (abriuMegaBrain) {
@@ -156,10 +168,11 @@ function Conquistas() {
         }
 
         if (novaConquista) {
+          setSelecionada(novaConquista);
           setNotificacao(novaConquista);
           setTimeout(function () {
-            setNotificacao(null);
-          }, 4500);
+         setNotificacao(null);
+        }, 4500);
         }
       } catch (err) {
         if (err && err.message) {
@@ -181,7 +194,7 @@ function Conquistas() {
   return (
     <div className="min-h-screen bg-slate-950 px-4 py-8 text-amber-50 sm:px-8">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mb-8 flex flex-col justify-between gap-4 pr-14 sm:flex-row sm:items-center">
           <div>
             <h1 className="fonte-pixel text-2xl text-amber-400 sm:text-3xl">CONQUISTAS</h1>
             <p className="mt-2 text-sm text-slate-400">Clique em uma conquista para ver os detalhes.</p>
@@ -226,9 +239,7 @@ function Conquistas() {
                     </div>
                   </div>
 
-                  <span className={`border px-2 py-0.5 text-[10px] font-bold ${item.conquistada ? 'border-emerald-500 bg-emerald-950 text-emerald-300' : 'border-slate-700 bg-slate-950 text-slate-400'}`}>
-                    {item.conquistada ? 'DESBLOQUEADA' : 'BLOQUEADA'}
-                  </span>
+                  <ConquistaBadge conquistada={item.conquistada} />
                 </button>
               );
             })}

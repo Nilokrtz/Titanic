@@ -16,7 +16,7 @@ function JumpscareCavalo(props) {
       <img
         src={props.sprite}
         alt="Cavalo"
-        className="cavalo-pulando h-44 w-auto [image-rendering:pixelated] md:h-64"
+        className="cavalo-pulando h-44 w-auto [image-rendering:pixelated] md:h-80"
       />
     </div>
   )

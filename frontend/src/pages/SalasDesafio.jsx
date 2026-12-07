@@ -49,9 +49,11 @@ function Batalha(props) {
       questaoAtual: Math.min(batalha.acertos + 1, boss.total),
       vidaRestante: personagem.vida_atual,
       vidaMaxima: personagem.vida_maxima,
+      pulosUsados: batalha.pulos,
       xpGanho: sala.xp_recompensa,
       moedasGanhas: sala.moedas_recompensa,
       imagemHeroi: personagem.avatar,
+      imagemBoss: sala.visual.sprite,
     };
 
     const timer = setTimeout(() => {
@@ -91,6 +93,7 @@ function Batalha(props) {
 
   const mostrarBoss = !temJumpscare || cavalo.mostrarBoss;
   const levouDano = Boolean(batalha.feedback?.dano);
+  const bossApanhou = batalha.feedback?.tipo === "acerto";
 
   return (
     <div
@@ -127,6 +130,7 @@ function Batalha(props) {
               sprite={sala.visual.sprite}
               fala={sala.visual.fala}
               virado={temJumpscare}
+              dano={bossApanhou ? batalha.feedback.chave : null}
             />
           ) : null}
 

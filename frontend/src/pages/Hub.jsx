@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import HudHub from '../components/hub/HudHub.jsx'
 import PortaSalaHub from '../components/hub/PortaSalaHub.jsx'
+import ModalInventario from '../components/inventario/ModalInventario.jsx'
 import { listarInventario } from '../services/inventarioService.js'
 import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js'
 import { listarRanks } from '../services/ranksService.js'
@@ -37,6 +38,7 @@ function Hub() {
   const [salasConcluidas, setSalasConcluidas] = useState([])
   const [posicao, setPosicao] = useState({ x: 50, y: 76 })
   const [movendo, setMovendo] = useState(false)
+  const [inventarioAberto, setInventarioAberto] = useState(false)
 
   useEffect(() => {
     Promise.all([
@@ -101,6 +103,22 @@ function Hub() {
     deslizarPara(pos.x, 56, '/salas/' + sala.numero_sala)
   }
 
+  function fecharInventario() {
+    setInventarioAberto(false)
+    buscarMeuPersonagem()
+      .then((p) => {
+        if (!p) return
+        setPersonagem(p)
+        return listarInventario(p.id)
+      })
+      .then((resInv) => {
+        if (resInv) {
+          setItensMao(resInv.items || [])
+        }
+      })
+      .catch(() => {})
+  }
+
   const nivelJogador = rankAtual?.nivel_acesso ?? 1
 
   return (
@@ -111,6 +129,7 @@ function Hub() {
         rankNome={rankAtual?.nome}
         proximoRank={proximoRank}
         itensMao={itensMao}
+        onAbrirInventario={() => setInventarioAberto(true)}
       />
 
       <main className="flex flex-1 items-center justify-center">
@@ -181,31 +200,7 @@ function Hub() {
         </div>
       </main>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-[#3d315e] bg-[#120c22] px-4 py-2.5 text-[10px]">
-        <p className="text-[#b8b0cc]">
-          Escolha um destino: o herói desliza até ele e entra automaticamente.
-        </p>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={movendo}
-            onClick={() => deslizarPara(12, 76, '/loja')}
-            className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-1.5 text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
-          >
-            Loja
-          </button>
-
-          <button
-            type="button"
-            disabled={movendo}
-            onClick={() => deslizarPara(88, 76, '/cassino')}
-            className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-1.5 text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
-          >
-            Cassino
-          </button>
-        </div>
-      </footer>
+      <ModalInventario aberto={inventarioAberto} aoFechar={fecharInventario} />
     </div>
   )
 }

@@ -198,6 +198,7 @@ function useBatalhaSala(numeroSala) {
     feedback: feedback,
     acertos: acertos,
     erros: erros,
+    pulos: pulos,
     ocupado: ocupado,
     fim: fim,
     aviso: aviso,
