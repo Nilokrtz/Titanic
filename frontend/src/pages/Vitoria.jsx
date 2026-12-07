@@ -1,37 +1,34 @@
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js';
 
-function resolverImagemHeroi(dados) {
-  if (dados && dados.imagemHeroi) {
-    return dados.imagemHeroi;
-  }
+const IMAGENS_HEROI = { 
+  front_end: '/img/Clara_Heroina.png', 
+  back_end: '/img/Nilo_Heroi.png', 
+  seguranca: '/img/Caio_Heroi.png', 
+  ia: '/img/Gabriel_Heroi.png', 
+  dados: '/img/Giulia_Heroina.png', 
+}; 
 
-  let textoClasse = '';
-  if (dados && dados.classe) {
-    textoClasse = String(dados.classe).toLowerCase();
-  } else if (dados && dados.especializacao) {
-    textoClasse = String(dados.especializacao).toLowerCase();
-  } else if (dados && dados.heroi) {
-    textoClasse = String(dados.heroi).toLowerCase();
-  }
-
-  if (textoClasse.includes('caio')) {
-    return '/img/Caio_Heroi.png';
-  }
-  if (textoClasse.includes('nilo')) {
-    return '/img/Nilo_Heroi.png';
-  }
-  if (textoClasse.includes('gabriel')) {
-    return '/img/Gabriel_Heroi.png';
-  }
-  if (textoClasse.includes('clara')) {
-    return '/img/Clara_Heroina.png';
-  }
-  if (textoClasse.includes('giulia')) {
-    return '/img/Giulia_Heroina.png';
-  }
-
-  return '/img/Giulia_Heroina.png';
-}
+function resolverImagemPorTexto(textoClasse) { 
+  const texto = String(textoClasse || '').toLowerCase(); 
+  if (IMAGENS_HEROI[texto]) { 
+    return IMAGENS_HEROI[texto]; 
+  } 
+  if (texto.includes('clara') || texto.includes('front')) { 
+    return '/img/Clara_Heroina.png'; 
+  } 
+  if (texto.includes('nilo') || texto.includes('back')) { 
+    return '/img/Nilo_Heroi.png'; 
+  } 
+  if (texto.includes('caio') || texto.includes('seguranca')) { 
+    return '/img/Caio_Heroi.png'; 
+  } 
+  if (texto.includes('gabriel') || texto === 'ia') { 
+    return '/img/Gabriel_Heroi.png'; 
+  } 
+  return '/img/Giulia_Heroina.png'; 
+} 
 
 function Vitoria() {
   const navigate = useNavigate();
@@ -126,7 +123,57 @@ function Vitoria() {
     }
   }
 
-  const imagemHeroi = resolverImagemHeroi(dados);
+  const [imagemHeroi, setImagemHeroi] = useState(function () { 
+    if (dados.imagemHeroi) { 
+      return dados.imagemHeroi; 
+    } 
+    const refState = dados.classe || dados.especializacao || dados.heroi || ''; 
+    if (refState) {
+      return resolverImagemPorTexto(refState); 
+    } 
+    return '/img/Giulia_Heroina.png';
+  }); 
+
+  useEffect( 
+    function () { 
+      if (dados.imagemHeroi) { 
+        return; 
+      } 
+
+      Promise.all([ 
+        buscarMeuPersonagem().catch(function () { 
+          return null; 
+        }), 
+        listarEspecializacoes().catch(function () { 
+          return null; 
+        }), 
+      ]).then(function ([p, resEspec]) { 
+        if (!p) { 
+          return; 
+        } 
+        const listaEspec = Array.isArray(resEspec) 
+          ? resEspec 
+          : (resEspec && (resEspec.items || resEspec.dados)) || []; 
+
+        let nomeEspec = ''; 
+        if (p.especializacoes && p.especializacoes.nome) {
+          nomeEspec = p.especializacoes.nome; 
+        } else { 
+          const encontrada = listaEspec.find(function (e) { 
+            return e.id === p.especializacao_id; 
+          }); 
+          if (encontrada && encontrada.nome) { 
+            nomeEspec = encontrada.nome; 
+          } 
+        } 
+
+        if (nomeEspec) { 
+          setImagemHeroi(resolverImagemPorTexto(nomeEspec)); 
+        } 
+      });
+    }, 
+    [dados.imagemHeroi] 
+  ); 
 
   function voltarAoHub() {
     navigate('/hub');

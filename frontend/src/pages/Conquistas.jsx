@@ -1,40 +1,53 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { buscarProgressoConquistas, listarConquistas } from '../services/conquistaService.js';
-import { buscarMeuPersonagem } from '../services/personagemService.js';
+import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js';
 
-function resolverImagemHeroi(dadosPersonagem) {
-  let referencia = '';
-  if (dadosPersonagem && dadosPersonagem.especializacao) {
-    if (typeof dadosPersonagem.especializacao === 'string') {
-      referencia = dadosPersonagem.especializacao;
-    } else if (dadosPersonagem.especializacao.nome) {
-      referencia = dadosPersonagem.especializacao.nome;
-    }
-  }
-  if (!referencia && dadosPersonagem && dadosPersonagem.classe) {
-    if (typeof dadosPersonagem.classe === 'string') {
-      referencia = dadosPersonagem.classe;
-    } else if (dadosPersonagem.classe.nome) {
-      referencia = dadosPersonagem.classe.nome;
-    }
-  }
-  if (!referencia && dadosPersonagem && dadosPersonagem.nome) {
-    referencia = dadosPersonagem.nome;
+const IMAGENS_HEROI = {
+  front_end: '/img/Clara_Heroina.png',
+  back_end: '/img/Nilo_Heroi.png',
+  seguranca: '/img/Caio_Heroi.png',
+  ia: '/img/Gabriel_Heroi.png',
+  dados: '/img/Giulia_Heroina.png',
+};
+
+function resolverImagemHeroi(dadosPersonagem, listaEspecializacoes) {
+  if (!dadosPersonagem) {
+    return '/img/Giulia_Heroina.png';
   }
 
-  const texto = String(referencia).toLowerCase();
-  if (texto.includes('clara')) {
+  let nomeEspec = '';
+  if (dadosPersonagem.especializacoes && dadosPersonagem.especializacoes.nome) {
+    nomeEspec = dadosPersonagem.especializacoes.nome;
+  } else if (typeof dadosPersonagem.especializacao === 'string') {
+    nomeEspec = dadosPersonagem.especializacao;
+  } else if (dadosPersonagem.especializacao && dadosPersonagem.especializacao.nome) {
+    nomeEspec = dadosPersonagem.especializacao.nome;
+  } else if (dadosPersonagem.especializacao_id && Array.isArray(listaEspecializacoes)) {
+    const encontrada = listaEspecializacoes.find(function (e) {
+      return e.id === dadosPersonagem.especializacao_id;
+    });
+    if (encontrada && encontrada.nome) {
+      nomeEspec = encontrada.nome;
+    }
+  }
+
+  if (nomeEspec && IMAGENS_HEROI[nomeEspec]) {
+    return IMAGENS_HEROI[nomeEspec];
+  }
+
+  const texto = String(nomeEspec || dadosPersonagem.nome || '').toLowerCase();
+  if (texto.includes('clara') || texto.includes('front')) {
     return '/img/Clara_Heroina.png';
   }
-  if (texto.includes('caio')) {
+  if (texto.includes('nilo') || texto.includes('back')) {
+    return '/img/Nilo_Heroi.png';
+  }
+  if (texto.includes('caio') || texto.includes('seguranca')) {
     return '/img/Caio_Heroi.png';
   }
-  if (texto.includes('gabriel')) {
+  if (texto.includes('gabriel') || texto.includes('ia')) {
     return '/img/Gabriel_Heroi.png';
-  }
-  if (texto.includes('nilo')) {
-    return '/img/Nilo_Heroi.png';
   }
   return '/img/Giulia_Heroina.png';
 }
@@ -62,6 +75,7 @@ function resolverIconeConquista(nomeConquista) {
 function Conquistas() {
   const navigate = useNavigate();
   const [personagem, setPersonagem] = useState(null);
+  const [especializacoes, setEspecializacoes] = useState([]);
   const [conquistas, setConquistas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -76,6 +90,14 @@ function Conquistas() {
       try {
         const respostaTodas = await listarConquistas();
         const todas = Array.isArray(respostaTodas) ? respostaTodas : (respostaTodas.dados || respostaTodas.items || []);
+
+        const resEspec = await listarEspecializacoes().catch(function () { 
+          return null; 
+        }); 
+        const listaEspec = Array.isArray(resEspec) 
+          ? resEspec 
+          : (resEspec && (resEspec.items || resEspec.dados)) || []; 
+        setEspecializacoes(listaEspec); 
 
         const dadosPersonagem = await buscarMeuPersonagem();
         setPersonagem(dadosPersonagem);
@@ -153,7 +175,7 @@ function Conquistas() {
     carregarDados();
   }, [navigate]);
 
-  const imagemHeroi = resolverImagemHeroi(personagem);
+  const imagemHeroi = resolverImagemHeroi(personagem, especializacoes);
   const nomeHeroi = personagem && personagem.nome ? personagem.nome : 'Aventureiro';
 
   return (
