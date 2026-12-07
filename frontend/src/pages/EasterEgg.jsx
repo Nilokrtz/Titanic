@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import NpcDialogueBox from '../components/NpcDialogueBox.jsx';
 
 function EasterEgg() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [indiceFala, setIndiceFala] = useState(0);
 
   const falasProfessor = [
@@ -22,6 +23,7 @@ function EasterEgg() {
   function irParaVitoriaFinal() {
     navigate('/vitoria', {
       state: {
+        ...(location.state || {}),
         vitoriaFinal: true,
         megaBrain: true,
       },

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import HudHub from '../components/hub/HudHub.jsx'
 import PortaSalaHub from '../components/hub/PortaSalaHub.jsx'
+import ModalInventario from '../components/inventario/ModalInventario.jsx'
 import { listarInventario } from '../services/inventarioService.js'
 import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js'
 import { listarRanks } from '../services/ranksService.js'
@@ -37,6 +38,7 @@ function Hub() {
   const [salasConcluidas, setSalasConcluidas] = useState([])
   const [posicao, setPosicao] = useState({ x: 50, y: 76 })
   const [movendo, setMovendo] = useState(false)
+  const [inventarioAberto, setInventarioAberto] = useState(false)
 
   useEffect(() => {
     Promise.all([
@@ -101,6 +103,22 @@ function Hub() {
     deslizarPara(pos.x, 56, '/salas/' + sala.numero_sala)
   }
 
+  function fecharInventario() {
+    setInventarioAberto(false)
+    buscarMeuPersonagem()
+      .then((p) => {
+        if (!p) return
+        setPersonagem(p)
+        return listarInventario(p.id)
+      })
+      .then((resInv) => {
+        if (resInv) {
+          setItensMao(resInv.items || [])
+        }
+      })
+      .catch(() => {})
+  }
+
   const nivelJogador = rankAtual?.nivel_acesso ?? 1
 
   return (
@@ -111,6 +129,7 @@ function Hub() {
         rankNome={rankAtual?.nome}
         proximoRank={proximoRank}
         itensMao={itensMao}
+        onAbrirInventario={() => setInventarioAberto(true)}
       />
 
       <main className="flex flex-1 items-center justify-center">
@@ -180,6 +199,8 @@ function Hub() {
           />
         </div>
       </main>
+
+      <ModalInventario aberto={inventarioAberto} aoFechar={fecharInventario} />
     </div>
   )
 }

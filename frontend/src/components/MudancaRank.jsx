@@ -1,16 +1,43 @@
+function normalizarRank(nome) {
+  return String(nome || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function nivelDoRank(nome) {
+  const normalizado = normalizarRank(nome);
+  if (normalizado.includes('senior')) return 4;
+  if (normalizado.includes('pleno')) return 3;
+  if (normalizado.includes('junior')) return 2;
+  return 1;
+}
+
+function rankAnteriorPadrao(nomeRankNovo) {
+  const normalizado = normalizarRank(nomeRankNovo);
+  if (normalizado.includes('senior')) return 'Pleno';
+  if (normalizado.includes('pleno')) return 'Júnior';
+  return 'Estagiário';
+}
+
 function MudancaRank(props) {
   if (!props.aberto) {
     return null;
   }
 
-  let rankAnterior = 'Estagiario';
+  let rankAnterior = 'Estagiário';
   if (props.rankAnterior) {
     rankAnterior = props.rankAnterior;
   }
 
-  let rankNovo = 'Junior';
+  let rankNovo = 'Júnior';
   if (props.rankNovo) {
     rankNovo = props.rankNovo;
+  }
+
+  if (nivelDoRank(rankAnterior) >= nivelDoRank(rankNovo)) {
+    rankAnterior = rankAnteriorPadrao(rankNovo);
   }
 
   let xpAtual = 0;
@@ -26,12 +53,12 @@ function MudancaRank(props) {
   let imagemMedalha = '/img/Medalha_Junior.png';
   let fraseNivel = 'Voce alcancou o rank Junior e conquistou a medalha!';
 
-  const nomeRank = rankNovo.toLowerCase();
+  const nomeRank = normalizarRank(rankNovo);
 
   if (nomeRank.includes('pleno')) {
     imagemMedalha = '/img/Medalha_Pleno.png';
     fraseNivel = 'Voce alcancou o rank Pleno e conquistou a medalha!';
-  } else if (nomeRank.includes('senior') || nomeRank.includes('sênior')) {
+  } else if (nomeRank.includes('senior')) {
     imagemMedalha = '/img/Medalha_Senior.png';
     fraseNivel = 'Voce alcancou o rank Senior e conquistou a medalha dourada!';
   }

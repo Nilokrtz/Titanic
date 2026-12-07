@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js';
+import { listarRanks } from '../services/ranksService.js';
 
 const IMAGENS_HEROI = { 
   front_end: '/img/Clara_Heroina.png', 
@@ -99,17 +100,25 @@ function Vitoria() {
     moedasGanhas = dados.moedas_recompensa;
   }
 
-  let xpAtual = 100;
-  if (dados.xpAtual !== undefined) {
-    xpAtual = dados.xpAtual;
-  } else if (dados.xp_atual !== undefined) {
-    xpAtual = dados.xp_atual;
-  }
+  const [xpAtualReal, setXpAtualReal] = useState(function () {
+    if (dados.xpAtual !== undefined) {
+      return Number(dados.xpAtual);
+    }
+    if (dados.xp_atual !== undefined) {
+      return Number(dados.xp_atual);
+    }
+    return 100;
+  });
 
-  let xpProximo = 200;
-  if (dados.xpProximo !== undefined) {
-    xpProximo = dados.xpProximo;
-  }
+  const [xpProximoReal, setXpProximoReal] = useState(function () {
+    if (dados.xpProximo !== undefined) {
+      return Number(dados.xpProximo);
+    }
+    return 200;
+  });
+
+  const xpAtual = xpAtualReal;
+  const xpProximo = xpProximoReal;
 
   let porcentagemXp = 50;
   if (xpProximo > 0) {
@@ -136,40 +145,82 @@ function Vitoria() {
 
   useEffect( 
     function () { 
-      if (dados.imagemHeroi) { 
-        return; 
-      } 
+      Promise.all([
+        buscarMeuPersonagem().catch(function () {
+          return null;
+        }),
+        listarEspecializacoes().catch(function () {
+          return null;
+        }),
+        listarRanks({ limit: 50 }).catch(function () {
+          return null;
+        }),
+      ]).then(function ([p, resEspec, resRanks]) {
+        if (!p) {
+          return;
+        }
 
-      Promise.all([ 
-        buscarMeuPersonagem().catch(function () { 
-          return null; 
-        }), 
-        listarEspecializacoes().catch(function () { 
-          return null; 
-        }), 
-      ]).then(function ([p, resEspec]) { 
-        if (!p) { 
-          return; 
-        } 
-        const listaEspec = Array.isArray(resEspec) 
-          ? resEspec 
-          : (resEspec && (resEspec.items || resEspec.dados)) || []; 
+        const xpDoPersonagem = Number(p.xp_atual ?? p.xp ?? 0);
+        setXpAtualReal(xpDoPersonagem);
 
-        let nomeEspec = ''; 
+        const listaRanks = Array.isArray(resRanks)
+          ? resRanks
+          : (resRanks && (resRanks.data || resRanks.items || resRanks.dados)) || [];
+        listaRanks.sort(function (a, b) {
+          return a.nivel_acesso - b.nivel_acesso;
+        });
+
+        if (listaRanks.length > 0) {
+          const rankAtualObj = listaRanks.find(function (r) {
+            return r.id === p.rank_id;
+          }) || listaRanks[0];
+
+          const proximoRankObj = rankAtualObj
+            ? listaRanks.find(function (r) {
+                return r.nivel_acesso > rankAtualObj.nivel_acesso;
+              }) || null
+            : null;
+
+          if (proximoRankObj && proximoRankObj.xp_minimo !== undefined && proximoRankObj.xp_minimo !== null) {
+            setXpProximoReal(Number(proximoRankObj.xp_minimo));
+          } else if (rankAtualObj && rankAtualObj.xp_minimo !== undefined && rankAtualObj.xp_minimo !== null) {
+            setXpProximoReal(Number(rankAtualObj.xp_minimo));
+          }
+        } else {
+          if (xpDoPersonagem >= 300) {
+            setXpProximoReal(300);
+          } else if (xpDoPersonagem >= 200) {
+            setXpProximoReal(300);
+          } else if (xpDoPersonagem >= 100) {
+            setXpProximoReal(200);
+          } else {
+            setXpProximoReal(100);
+          }
+        }
+
+        if (dados.imagemHeroi) {
+          return;
+        }
+
+        const listaEspec = Array.isArray(resEspec)
+          ? resEspec
+          : (resEspec && (resEspec.items || resEspec.dados)) || [];
+
+        let nomeEspec = '';
         if (p.especializacoes && p.especializacoes.nome) {
-          nomeEspec = p.especializacoes.nome; 
-        } else { 
-          const encontrada = listaEspec.find(function (e) { 
-            return e.id === p.especializacao_id; 
-          }); 
-          if (encontrada && encontrada.nome) { 
-            nomeEspec = encontrada.nome; 
-          } 
-        } 
+          nomeEspec = p.especializacoes.nome;
+        } else {
+          const encontrada = listaEspec.find(function (e) {
+            return e.id === p.especializacao_id;
+          });
+          if (encontrada && encontrada.nome) {
+            nomeEspec = encontrada.nome;
+          }
+        }
 
-        if (nomeEspec) { 
-          setImagemHeroi(resolverImagemPorTexto(nomeEspec)); 
-        } 
+        if (nomeEspec) {
+          setImagemHeroi(resolverImagemPorTexto(nomeEspec));
+        }
       });
     }, 
     [dados.imagemHeroi] 

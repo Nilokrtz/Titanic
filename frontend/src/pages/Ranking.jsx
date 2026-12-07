@@ -82,6 +82,22 @@ function resolverImagemHeroi(dadosPersonagem, listaEspecializacoes) {
   return '/img/Giulia_Heroina.png';
 }
 
+function normalizarTextoRank(nome) {
+  return String(nome || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function obterNivelRankPorNome(nome) {
+  const normalizado = normalizarTextoRank(nome);
+  if (normalizado.includes('senior')) return 4;
+  if (normalizado.includes('pleno')) return 3;
+  if (normalizado.includes('junior')) return 2;
+  return 1;
+}
+
 function Ranking() {
     const [personagem, setPersonagem] = useState(null);
     const [especializacoes, setEspecializacoes] = useState([]);
@@ -142,15 +158,21 @@ function Ranking() {
             } 
 
             if (rankDetectado) {
-                const rankSalvo = localStorage.getItem('ultimo_rank_visto');
+                if (dados && dados.id) {
+                  localStorage.removeItem('ultimo_rank_visto');
+                }
+                const chaveRank = dados && dados.id ? `ultimo_rank_visto_${dados.id}` : 'ultimo_rank_visto';
+                const rankSalvo = localStorage.getItem(chaveRank);
 
             if (!rankSalvo) {
-                localStorage.setItem('ultimo_rank_visto', rankDetectado); 
-            } else if (rankSalvo !== rankDetectado) { 
-                setRankAnteriorModal(rankSalvo);
-                setRankNovoModal(rankDetectado); 
-                setModalAberto(true);
-                localStorage.setItem('ultimo_rank_visto', rankDetectado); 
+                localStorage.setItem(chaveRank, rankDetectado); 
+            } else if (normalizarTextoRank(rankSalvo) !== normalizarTextoRank(rankDetectado)) { 
+                if (obterNivelRankPorNome(rankDetectado) > obterNivelRankPorNome(rankSalvo)) {
+                  setRankAnteriorModal(rankSalvo);
+                  setRankNovoModal(rankDetectado); 
+                  setModalAberto(true);
+                }
+                localStorage.setItem(chaveRank, rankDetectado); 
          }
         }
     } catch (err) {
@@ -172,7 +194,10 @@ function Ranking() {
     }
 
     function abrirMedalhaManual(tituloEtapa) {
-        let rankAnterior = rankAtual;
+        const indiceEtapa = etapas.findIndex(function (etapa) {
+            return normalizarTextoRank(etapa.titulo) === normalizarTextoRank(tituloEtapa);
+        });
+        const rankAnterior = indiceEtapa > 0 ? etapas[indiceEtapa - 1].titulo : 'Estagiário';
 
         setRankAnteriorModal(rankAnterior);
         setRankNovoModal(tituloEtapa);
@@ -248,7 +273,7 @@ const imagemHeroi = resolverImagemHeroi(personagem, especializacoes);
 const etapas = [
     {
       id: 'estagiario',
-      titulo: 'Estagiario',
+      titulo: 'Estagiário',
       faixa: '0 a 99 XP',
       minXp: 0,
       maxXp: 99,
@@ -259,7 +284,7 @@ const etapas = [
     },
     {
       id: 'junior',
-      titulo: 'Junior',
+      titulo: 'Júnior',
       faixa: '100 a 199 XP',
       minXp: 100,
       maxXp: 199,
@@ -281,7 +306,7 @@ const etapas = [
     },
     {
       id: 'senior',
-      titulo: 'Senior',
+      titulo: 'Sênior',
       faixa: '300+ XP',
       minXp: 300,
       maxXp: 999999,
@@ -304,7 +329,7 @@ const etapas = [
         />
 
       <div className="mx-auto max-w-6xl">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mb-8 flex flex-col justify-between gap-4 pr-14 sm:flex-row sm:items-center">
           <div>
             <h1 className="fonte-pixel text-2xl text-amber-400 sm:text-3xl">
               TRILHA DE EVOLUCAO

@@ -120,14 +120,16 @@ function Conquistas() {
           (item.progresso === true ||
           item.status === 'DESBLOQUEADA' ||
           item.desbloqueada === true ||
-          item.conquistada === true ||
-          item.conquistaId)
+          item.conquistada === true)
           ) {
           idsDesbloqueados.push(item.conquistaId || item.id);
           }
         }
 
-        const vistosSalvos = JSON.parse(localStorage.getItem('conquistas_vistas') || '[]');
+        const chaveVistas = dadosPersonagem && dadosPersonagem.id
+          ? `conquistas_vistas_${dadosPersonagem.id}`
+          : 'conquistas_vistas';
+        const vistosSalvos = JSON.parse(localStorage.getItem(chaveVistas) || '[]');
         let novaConquista = null;
         let abriuMegaBrain = false;
 
@@ -157,7 +159,7 @@ function Conquistas() {
           };
         });
 
-        localStorage.setItem('conquistas_vistas', JSON.stringify(vistosSalvos));
+        localStorage.setItem(chaveVistas, JSON.stringify(vistosSalvos));
         setConquistas(listaMontada);
 
         if (abriuMegaBrain) {
@@ -192,7 +194,7 @@ function Conquistas() {
   return (
     <div className="min-h-screen bg-slate-950 px-4 py-8 text-amber-50 sm:px-8">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mb-8 flex flex-col justify-between gap-4 pr-14 sm:flex-row sm:items-center">
           <div>
             <h1 className="fonte-pixel text-2xl text-amber-400 sm:text-3xl">CONQUISTAS</h1>
             <p className="mt-2 text-sm text-slate-400">Clique em uma conquista para ver os detalhes.</p>

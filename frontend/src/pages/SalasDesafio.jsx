@@ -49,6 +49,7 @@ function Batalha(props) {
       questaoAtual: Math.min(batalha.acertos + 1, boss.total),
       vidaRestante: personagem.vida_atual,
       vidaMaxima: personagem.vida_maxima,
+      pulosUsados: batalha.pulos,
       xpGanho: sala.xp_recompensa,
       moedasGanhas: sala.moedas_recompensa,
       imagemHeroi: personagem.avatar,

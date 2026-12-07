@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import IconeItem from '../IconeItem.jsx'
+import BotaoMochila from './BotaoMochila.jsx'
 
 const slots = [0, 1]
 
@@ -60,9 +61,14 @@ function HudHub(props) {
           <p className="text-xs text-[#f5f0e6]">
             {personagem.nome || 'DevMaster'}
           </p>
-          <span className="w-fit border border-[#e8b964] bg-[#2a2146] px-2 py-0.5 text-[9px] uppercase text-[#e8b964]">
+          <button
+            type="button"
+            onClick={() => navigate('/ranking')}
+            title="Ver trilha de evolução (Ranking)"
+            className="w-fit border border-[#e8b964] bg-[#2a2146] px-2 py-0.5 text-[9px] uppercase text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
+          >
             {rankNome}
-          </span>
+          </button>
         </div>
       </div>
 
@@ -132,10 +138,20 @@ function HudHub(props) {
               </div>
             )
           })}
+
+          <BotaoMochila onClick={props.onAbrirInventario} />
         </div>
       </div>
 
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => navigate('/ranking')}
+          className="border-2 border-[#6d5fa3] bg-[#1a1430] px-3 py-1.5 text-[10px] text-[#f5f0e6] hover:border-[#e8b964] hover:text-[#e8b964]"
+        >
+          Ranking
+        </button>
+
         <button
           type="button"
           onClick={() => navigate('/conquistas')}

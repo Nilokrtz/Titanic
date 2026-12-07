@@ -113,11 +113,13 @@ function MenuEngrenagem(props) {
           className="caixa-hud absolute right-0 top-full mt-3 flex w-56 flex-col py-2 text-[10px] text-[#f5f0e6]"
         >
           {linkDoMenu("/hub", "Voltar ao hub")}
+          {linkDoMenu("/loja", "Loja")}
           <button type="button" onClick={abrirInventario} className={CLASSE_ITEM}>
             Inventário
           </button>
           {linkDoMenu("/conquistas", "Conquistas")}
           {linkDoMenu("/ranking", "Ranking")}
+          {linkDoMenu("/configuracoes", "Configurações")}
 
           <Separador />
 
