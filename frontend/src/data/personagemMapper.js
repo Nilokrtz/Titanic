@@ -12,12 +12,13 @@ const AVATAR_POR_CLASSE = {
 
 export function personagemParaTela(personagem, especializacao) {
   const classe = especializacao?.nome || "front_end";
+  const avatar = AVATAR_POR_CLASSE[classe] || AVATAR_POR_CLASSE.front_end;
 
   return {
     id: personagem.id,
     nome: personagem.nome,
-    avatar: AVATAR_POR_CLASSE[classe] || AVATAR_POR_CLASSE.front_end,
-    sprite: "/sprites/" + classe + "/lado_direita.png",
+    avatar: avatar,
+    sprite: avatar,
     fraqueza: formatarTopico(especializacao?.atributo_penalidade) || "-",
     vida_atual: personagem.vida_atual,
     vida_maxima: personagem.vida_maxima || 100,

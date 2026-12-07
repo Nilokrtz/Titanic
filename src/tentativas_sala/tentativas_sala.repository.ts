@@ -162,6 +162,13 @@ export class TentativasSalaRepository {
     });
   }
 
+  async atualizarVidaPersonagem(personagemId: number, vida: number) {
+    return this.prisma.personagens.update({
+      where: { id: personagemId },
+      data: { vida_atual: vida },
+    });
+  }
+
   async buscarPersonagemPorTentativaId(tentativaId: number) {
   const tentativa = await this.prisma.tentativas_sala.findUnique({
     where: { id: tentativaId },
