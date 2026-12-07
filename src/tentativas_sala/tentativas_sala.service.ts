@@ -37,6 +37,12 @@ export class TentativasSalaService {
       throw new BadRequestException('Esta sala já foi concluida');
     }
 
+    // F5 ou URL direta: continua a tentativa aberta, sem resetar a vida.
+    const emAndamento = await this.repository.buscarTentativaEmAndamento(personagem.id, sala.id);
+    if (emAndamento) {
+      return emAndamento;
+    }
+
     const primeiraQuestao = await this.repository.buscarProximaQuestao(sala.id);
     if (!primeiraQuestao) {
       throw new BadRequestException('Essa sala ainda não tem questões.');
@@ -180,23 +186,26 @@ export class TentativasSalaService {
 
       const dano = await this.CalcularDanoBaseadoNaEspecializacao(data);
       const tentativaAtualizada = await this.verificaSeUsuarioEstaVivo(data, dano);
+      const progresso = {
+        dano_sofrido: dano,
+        vida_restante: tentativaAtualizada.vida_restante,
+        status: tentativaAtualizada.status,
+        questao_atual_id: tentativaAtualizada.questao_atual_id,
+        acertos: tentativaAtualizada.acertos,
+        erros: tentativaAtualizada.erros,
+      };
 
       if (tentativaAtualizada.status === 'VITORIA') {
         await this.darRecompensa(personagem, sala, tentativa.id);
-        return {
-          message: 'Parabéns você venceu a fase',
-          dano_sofrido: dano,
-          vida_restante: tentativaAtualizada.vida_restante,
-          status: tentativaAtualizada.status,
-        };
+        return { message: 'Parabéns você venceu a fase', ...progresso };
       }
 
-      return {
-        message: 'Resposta processada com sucesso',
-        dano_sofrido: dano,
-        vida_restante: tentativaAtualizada.vida_restante,
-        status: tentativaAtualizada?.status,
-      };
+      if (tentativaAtualizada.status === 'DERROTA' && sala.boss_final) {
+        await this.repository.deletarInventarioDoPersonagemId(personagem.id);
+        return { message: 'O Boss Diego derrotou você e destruiu seus itens!', ...progresso };
+      }
+
+      return { message: 'Resposta processada com sucesso', ...progresso };
     } 
     else if (tentativa?.status === 'VITORIA') {
       if (tentativa.finalizado_em) {
@@ -282,6 +291,66 @@ export class TentativasSalaService {
     }
 
     return this.LogicaJogo(data);
+  }
+
+  async pularQuestao(tentativaId: number, usuarioId: number) {
+    const tentativa = await this.findById(tentativaId);
+    const personagem = await this.repository.buscarPersonagemPorTentativaId(tentativaId);
+    const sala = await this.repository.buscarSalaPorTentativaId(tentativaId);
+
+    if (!personagem) {
+      throw new NotFoundException('Personagem informado não foi encontrado.');
+    }
+
+    if (personagem.usuario_id !== usuarioId) {
+      throw new ForbiddenException('Essa tentativa não pertence a você.');
+    }
+
+    if (!sala) {
+      throw new NotFoundException('Sala não encontrada.');
+    }
+
+    if (tentativa.status !== 'EM_ANDAMENTO') {
+      throw new BadRequestException('Só é possível pular questão em uma tentativa em andamento.');
+    }
+
+    if ((tentativa.pulos_restantes ?? 0) <= 0) {
+      throw new BadRequestException('Você não possui pulos restantes nesta tentativa.');
+    }
+
+    const pulosRestantes = (tentativa.pulos_restantes ?? 0) - 1;
+    const proximaQuestao = await this.repository.buscarProximaQuestao(
+      sala.id,
+      tentativa.questao_atual_id ?? 0,
+    );
+
+    if (proximaQuestao) {
+      const { resposta_correta: _oculta, ...questaoSemResposta } = proximaQuestao;
+      await this.repository.atualizar(tentativaId, {
+        questao_atual_id: proximaQuestao.id,
+        pulos_restantes: pulosRestantes,
+      });
+
+      return {
+        message: 'Questão pulada com sucesso.',
+        pulos_restantes: pulosRestantes,
+        status: 'EM_ANDAMENTO',
+        proxima_questao: questaoSemResposta,
+      };
+    }
+
+    await this.repository.atualizar(tentativaId, {
+      status: 'VITORIA',
+      pulos_restantes: pulosRestantes,
+    });
+    await this.darRecompensa(personagem, sala, tentativa.id);
+
+    return {
+      message: 'Última questão pulada! Parabéns, você venceu a fase.',
+      pulos_restantes: pulosRestantes,
+      status: 'VITORIA',
+      proxima_questao: null,
+    };
   }
 }
 

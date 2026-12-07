@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import NpcDialogueBox from '../components/NpcDialogueBox.jsx'
+import { useAudio } from '../hooks/useAudio.js'
 import { apostarCassino, listarCassino } from '../services/cassinoService.js'
 import { buscarMeuPersonagem } from '../services/personagemService.js'
 
 function Cassino() {
+  const { playSfx } = useAudio()
   const [personagem, setPersonagem] = useState(null)
   const [opcoes, setOpcoes] = useState([])
   const [falaNpc, setFalaNpc] = useState(
@@ -29,6 +31,7 @@ function Cassino() {
 
     setErro('')
     setApostando(true)
+    playSfx('cassino')
 
     try {
       const resposta = await apostarCassino(personagem.id)

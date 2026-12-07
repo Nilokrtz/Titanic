@@ -53,7 +53,10 @@ function Hub() {
       setRanks(listaRanks)
       setSalas(listaSalas.slice(0, 7))
 
-      if (!p) return
+      if (!p) {
+        navigate('/selecao-classe', { replace: true })
+        return
+      }
       setPersonagem(p)
 
       const espec = listaEspec.find((e) => e.id === p.especializacao_id)
@@ -82,7 +85,7 @@ function Hub() {
         })
         .catch(() => {})
     })
-  }, [])
+  }, [navigate])
 
   function deslizarPara(x, y, rota, state) {
     if (movendo) return
@@ -95,7 +98,7 @@ function Hub() {
   }
 
   function entrarNaSala(sala, pos) {
-    deslizarPara(pos.x, 56, '/salas', { salaId: sala.id, sala })
+    deslizarPara(pos.x, 56, '/salas/' + sala.numero_sala)
   }
 
   const nivelJogador = rankAtual?.nivel_acesso ?? 1

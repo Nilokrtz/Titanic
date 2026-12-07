@@ -16,7 +16,7 @@ function SelecaoClasse() {
   const [salvando, setSalvando] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const navigate = useNavigate();
-  const fundo = sortearFundo();
+  const [fundo] = useState(sortearFundo);
 
   useEffect(() => {
     buscarMeuPersonagem()

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { atualizarPerfil, listarPerfis } from '../services/perfisService.js';
+import TabelaAdmin from '../components/admin/TabelaAdmin.jsx';
+import AvisoStatus from '../components/admin/AvisoStatus.jsx';
 
 function AdminPerfis() {
   const [perfis, setPerfis] = useState([]);
@@ -58,18 +60,7 @@ function AdminPerfis() {
         </p>
       </div>
 
-      {aviso ? (
-        <div
-          className={
-            aviso.status === 200
-              ? 'flex items-center gap-3 border-[3px] border-[#7ee787] bg-[#102617] px-3 py-3'
-              : 'flex items-center gap-3 border-[3px] border-[#e5484d] bg-[#2a1216] px-3 py-3'
-          }
-        >
-          <span className="text-xs text-[#e8b964]">{aviso.status}</span>
-          <span className="text-[10px] text-[#f5f0e6]">{aviso.mensagem}</span>
-        </div>
-      ) : null}
+      <AvisoStatus status={aviso ? aviso.status : null} mensagem={aviso ? aviso.mensagem : null} />
 
       {editando ? (
         <form
@@ -104,30 +95,17 @@ function AdminPerfis() {
         </form>
       ) : null}
 
-      <div className="caixa-hud flex flex-col gap-3 px-6 py-6">
-        <h2 className="text-sm text-[#e8b964]">LISTA</h2>
+      <TabelaAdmin
+        titulo="LISTA"
+        colunas={[
+          { campo: 'nome', cor: 'text-[#e8b964]' },
+          { campo: 'descricao', cor: 'text-[#b8b0cc]' },
+        ]}
+        linhas={perfis}
+        carregando={carregando}
+        onEditar={editar}
+      />
 
-        {carregando ? (
-          <p className="text-[10px] text-[#b8b0cc]">CARREGANDO...</p>
-        ) : null}
-
-        {perfis.map((perfil) => (
-          <div
-            key={perfil.id}
-            className="flex flex-wrap items-center justify-between gap-3 border-b border-[#6d5fa3] py-3 text-[10px]"
-          >
-            <span className="text-[#e8b964]">{perfil.nome}</span>
-            <span className="text-[#b8b0cc]">{perfil.descricao}</span>
-
-            <button
-              onClick={() => editar(perfil)}
-              className="text-[#e8b964] hover:underline"
-            >
-              EDITAR
-            </button>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

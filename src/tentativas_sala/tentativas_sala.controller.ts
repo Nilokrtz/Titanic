@@ -91,4 +91,21 @@ export class TentativasSalaController {
   responder( @Body() dto: ResponderTentativaDto, @Req() requisicao: Request & { usuarioId: number }) {
     return this.tentativasSalaService.respostaUsuario(dto, requisicao.usuarioId);
   }
+
+  @Post(':id/pular')
+  @UseGuards(AutenticacaoGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Pula a questão atual usando um pulo disponível na tentativa' })
+  @ApiParam({ name: 'id', type: Number, description: 'ID da tentativa' })
+  @ApiOkResponse({ description: 'Questão pulada com sucesso.' })
+  @ApiBadRequestResponse({ description: 'Tentativa encerrada ou sem pulos restantes.' })
+  @ApiUnauthorizedResponse({ description: 'Token ausente ou inválido.' })
+  @ApiForbiddenResponse({ description: 'Essa tentativa não pertence ao usuário autenticado.' })
+  @ApiNotFoundResponse({ description: 'Tentativa não encontrada.' })
+  pularQuestao(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() requisicao: Request & { usuarioId: number },
+  ) {
+    return this.tentativasSalaService.pularQuestao(id, requisicao.usuarioId);
+  }
 }
