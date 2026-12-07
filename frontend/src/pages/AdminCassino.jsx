@@ -5,6 +5,8 @@ import {
   listarCassino,
   removerOpcao,
 } from '../services/cassinoService.js';
+import TabelaAdmin from '../components/admin/TabelaAdmin.jsx';
+import AvisoStatus from '../components/admin/AvisoStatus.jsx';
 
 const tipos = ['NADA', 'MOEDAS', 'MULTIPLICADOR', 'ITEM'];
 
@@ -101,18 +103,7 @@ function AdminCassino() {
     <div className="fonte-pixel flex flex-col gap-6 px-6 py-8">
       <h1 className="text-lg text-[#e8b964]">ADMIN - CASSINO</h1>
 
-      {aviso ? (
-        <div
-          className={
-            aviso.status === 200
-              ? 'flex items-center gap-3 border-[3px] border-[#7ee787] bg-[#102617] px-3 py-3'
-              : 'flex items-center gap-3 border-[3px] border-[#e5484d] bg-[#2a1216] px-3 py-3'
-          }
-        >
-          <span className="text-xs text-[#e8b964]">{aviso.status}</span>
-          <span className="text-[10px] text-[#f5f0e6]">{aviso.mensagem}</span>
-        </div>
-      ) : null}
+      <AvisoStatus status={aviso ? aviso.status : null} mensagem={aviso ? aviso.mensagem : null} />
 
       <form onSubmit={salvar} className="caixa-hud flex flex-col gap-4 px-6 py-6">
         <h2 className="text-sm text-[#e8b964]">
@@ -181,39 +172,19 @@ function AdminCassino() {
         </div>
       </form>
 
-      <div className="caixa-hud flex flex-col gap-3 px-6 py-6">
-        <h2 className="text-sm text-[#e8b964]">LISTA</h2>
+      <TabelaAdmin
+        titulo="LISTA"
+        colunas={[
+          { campo: 'nome' },
+          { campo: 'tipo_recompensa', cor: 'text-[#7ee787]' },
+          { campo: 'chance_porcentagem', cor: 'text-[#b8b0cc]', sufixo: '%' },
+        ]}
+        linhas={opcoes}
+        carregando={carregando}
+        onEditar={editar}
+        onApagar={apagar}
+      />
 
-        {carregando ? (
-          <p className="text-[10px] text-[#b8b0cc]">CARREGANDO...</p>
-        ) : null}
-
-        {opcoes.map((opcao) => (
-          <div
-            key={opcao.id}
-            className="flex flex-wrap items-center justify-between gap-3 border-b border-[#6d5fa3] py-3 text-[10px]"
-          >
-            <span className="text-[#f5f0e6]">{opcao.nome}</span>
-            <span className="text-[#7ee787]">{opcao.tipo_recompensa}</span>
-            <span className="text-[#b8b0cc]">{opcao.chance_porcentagem}%</span>
-
-            <span className="flex gap-3">
-              <button
-                onClick={() => editar(opcao)}
-                className="text-[#e8b964] hover:underline"
-              >
-                EDITAR
-              </button>
-              <button
-                onClick={() => apagar(opcao.id)}
-                className="text-[#e5484d] hover:underline"
-              >
-                APAGAR
-              </button>
-            </span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
