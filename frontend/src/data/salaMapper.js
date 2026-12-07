@@ -6,6 +6,7 @@ export function salaParaTela(sala) {
   return {
     id: sala.id,
     numero_sala: sala.numero_sala,
+    nome: sala.nome,
     disciplina: formatarTopico(sala.materia_foco),
     dano_base_erro: sala.dano_base_erro,
     xp_recompensa: sala.xp_recompensa,
