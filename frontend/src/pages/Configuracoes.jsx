@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../components/contexts/AuthContext.jsx';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import { useAudio } from '../hooks/useAudio.js';
 import { alterarSenha } from '../services/authService.js';
 import { sortearFundo } from '../fundos.js';

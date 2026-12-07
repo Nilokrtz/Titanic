@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { useAudio } from '../../hooks/useAudio.js';
+import { useAudio } from '../hooks/useAudio.js';
 
 function AppLayout({ children }) {
   const { usuario } = useAuth();

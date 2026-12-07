@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { useAuth } from '../components/contexts/AuthContext.jsx';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import { buscarMeuPersonagem } from '../services/personagensService.js';
 import { sortearFundo } from '../fundos.js';
 

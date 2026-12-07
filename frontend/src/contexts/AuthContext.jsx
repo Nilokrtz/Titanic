@@ -3,7 +3,8 @@ import {
   buscarMe,
   fazerLogin,
   limparSessao,
-  } from '../../services/authService.js';
+  sairDaConta,
+  } from '../services/authService.js';
 
 const AuthContext = createContext(null);
 
@@ -45,7 +46,13 @@ export function AuthProvider({ children }) {
      return resposta;
   }
 
-  function logout() {
+  async function logout() {
+    try {
+      await sairDaConta();
+    } catch (e) {
+      console.error('falha ao invalidar o refresh no servidor', e);
+    }
+
     limparSessao();
     localStorage.removeItem('usuario');
     setUsuario(null);

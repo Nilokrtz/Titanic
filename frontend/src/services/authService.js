@@ -36,3 +36,7 @@ export async function alterarSenha(senhaAtual, novaSenha) {
     body: { senha_atual: senhaAtual, nova_senha: novaSenha },
   });
 }
+
+export async function sairDaConta() {
+  return apiRequest('/auth/logout', { method: 'POST' });
+}

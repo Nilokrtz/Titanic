@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../components/contexts/AuthContext.jsx'
+import { useAuth } from '../contexts/AuthContext.jsx'
 import {
   atualizarPersonagem,
   criarPersonagem,
