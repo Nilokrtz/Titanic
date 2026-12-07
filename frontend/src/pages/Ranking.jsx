@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import MudancaRank from '../components/MudancaRank.jsx';
 import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js';
+import { listarRanks } from '../services/ranksService.js';
 
 const IMAGENS_HEROI = { 
   front_end: '/img/Clara_Heroina.png', 
@@ -84,6 +85,7 @@ function resolverImagemHeroi(dadosPersonagem, listaEspecializacoes) {
 function Ranking() {
     const [personagem, setPersonagem] = useState(null);
     const [especializacoes, setEspecializacoes] = useState([]);
+    const [ranks, setRanks] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
     const [modalAberto, setModalAberto] = useState(false);
@@ -96,27 +98,59 @@ function Ranking() {
             setErro('');
 
         try {
-          const resEspec = await listarEspecializacoes().catch(function () { 
-              return null; 
-            }); 
+            const resultados = await Promise.all([ 
+              buscarMeuPersonagem(), 
+              listarEspecializacoes().catch(function () { 
+                return null; 
+              }), 
+              listarRanks({ limit: 50 }).catch(function () { 
+                return null; 
+              }),
+            ]); 
+
+            const dados = resultados[0]; 
+            const resEspec = resultados[1]; 
+            const resRanks = resultados[2]; 
+
             const listaEspec = Array.isArray(resEspec) 
               ? resEspec 
               : (resEspec && (resEspec.items || resEspec.dados)) || [];
             setEspecializacoes(listaEspec);
 
-            const dados = await buscarMeuPersonagem();
+            const listaRanks = Array.isArray(resRanks) 
+              ? resRanks
+              : (resRanks && (resRanks.data || resRanks.items || resRanks.dados)) || []; 
+            listaRanks.sort(function (a, b) { 
+              return a.nivel_acesso - b.nivel_acesso; 
+            }); 
+            setRanks(listaRanks); 
+
             setPersonagem(dados);
 
-            if (dados && dados.rankAtual) {
+            let rankDetectado = ''; 
+            if (dados && dados.rankAtual) { 
+              rankDetectado = dados.rankAtual;
+            } else if (dados && dados.ranks && dados.ranks.nome) { 
+              rankDetectado = dados.ranks.nome; 
+            } else if (dados && dados.rank_id && listaRanks.length > 0) { 
+              const encontradoRank = listaRanks.find(function (r) { 
+                return r.id === dados.rank_id; 
+              }); 
+              if (encontradoRank && encontradoRank.nome) { 
+                rankDetectado = encontradoRank.nome; 
+              } 
+            } 
+
+            if (rankDetectado) {
                 const rankSalvo = localStorage.getItem('ultimo_rank_visto');
 
             if (!rankSalvo) {
-                localStorage.setItem('ultimo_rank_visto', dados.rankAtual);
-            } else if (rankSalvo !== dados.rankAtual) {
+                localStorage.setItem('ultimo_rank_visto', rankDetectado); 
+            } else if (rankSalvo !== rankDetectado) { 
                 setRankAnteriorModal(rankSalvo);
-                setRankNovoModal(dados.rankAtual);
+                setRankNovoModal(rankDetectado); 
                 setModalAberto(true);
-                localStorage.setItem('ultimo_rank_visto', dados.rankAtual);
+                localStorage.setItem('ultimo_rank_visto', rankDetectado); 
          }
         }
     } catch (err) {
@@ -138,10 +172,7 @@ function Ranking() {
     }
 
     function abrirMedalhaManual(tituloEtapa) {
-        let rankAnterior = 'Estagiario';
-        if (personagem && personagem.rankAtual) {
-            rankAnterior = personagem.rankAtual;
-        }
+        let rankAnterior = rankAtual;
 
         setRankAnteriorModal(rankAnterior);
         setRankNovoModal(tituloEtapa);
@@ -154,27 +185,61 @@ function Ranking() {
     }
 
     let xpAtual = 0;
-    if (personagem && personagem.xp !== undefined && personagem.xp !== null) {
-     xpAtual = Number(personagem.xp);
+    if (personagem && personagem.xp_atual !== undefined && personagem.xp_atual !== null) { 
+     xpAtual = Number(personagem.xp_atual); 
+    } else if (personagem && personagem.xp !== undefined && personagem.xp !== null) { 
+     xpAtual = Number(personagem.xp); 
     }
 
     let rankAtual = 'Estagiario';
     if (personagem && personagem.rankAtual) {
      rankAtual = personagem.rankAtual;
+    }else if (personagem && personagem.ranks && personagem.ranks.nome) { 
+    } else if (personagem && personagem.rank_id && ranks.length > 0) {
+     const rankEncontrado = ranks.find(function (r) { 
+       return r.id === personagem.rank_id; 
+     }); 
+     if (rankEncontrado && rankEncontrado.nome) { 
+       rankAtual = rankEncontrado.nome; 
+     } 
     }
 
     let proximoRank = 'Junior';
     let xpProximoNivel = 100;
 
-    if (xpAtual >= 300) {
-     proximoRank = 'Nivel Maximo Alcancado';
-     xpProximoNivel = 300;
-    } else if (xpAtual >= 200) {
-     proximoRank = 'Senior';
-     xpProximoNivel = 300;
-    } else if (xpAtual >= 100) {
-     proximoRank = 'Pleno';
-     xpProximoNivel = 200;
+    if (ranks.length > 0) { 
+      const rankObjetoAtual = ranks.find(function (r) { 
+        return r.id === (personagem && personagem.rank_id); 
+      }) || ranks[0];
+
+      const proximoObjeto = rankObjetoAtual 
+        ? ranks.find(function (r) { 
+            return r.nivel_acesso > rankObjetoAtual.nivel_acesso; 
+          }) || null 
+        : null; 
+
+      if (proximoObjeto) { 
+        proximoRank = proximoObjeto.nome; 
+        if (proximoObjeto.xp_minimo !== undefined && proximoObjeto.xp_minimo !== null) { 
+          xpProximoNivel = Number(proximoObjeto.xp_minimo); 
+        } 
+      } else { 
+        proximoRank = 'Nivel Maximo Alcancado'; 
+        if (rankObjetoAtual && rankObjetoAtual.xp_minimo) { 
+          xpProximoNivel = Number(rankObjetoAtual.xp_minimo); 
+        } 
+      } 
+    } else { 
+      if (xpAtual >= 300) {
+       proximoRank = 'Nivel Maximo Alcancado';
+       xpProximoNivel = 300;
+      } else if (xpAtual >= 200) {
+       proximoRank = 'Senior';
+       xpProximoNivel = 300;
+      } else if (xpAtual >= 100) {
+       proximoRank = 'Pleno';
+       xpProximoNivel = 200;
+      }
     }
 
 const imagemHeroi = resolverImagemHeroi(personagem, especializacoes);
