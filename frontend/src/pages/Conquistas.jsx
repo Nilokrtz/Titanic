@@ -88,7 +88,7 @@ function Conquistas() {
       setErro('');
 
       try {
-        const respostaTodas = await listarConquistas();
+        const respostaTodas = await listarConquistas({ page: 1, limit: 100 });
         const todas = Array.isArray(respostaTodas) ? respostaTodas : (respostaTodas.dados || respostaTodas.items || []);
 
         const resEspec = await listarEspecializacoes().catch(function () { 
@@ -111,9 +111,16 @@ function Conquistas() {
         const idsDesbloqueados = [];
 
         for (let i = 0; i < listaProgresso.length; i++) {
-          const item = listaProgresso[i];
-          if (item && (item.desbloqueada === true || item.conquistada === true || item.conquistaId)) {
-            idsDesbloqueados.push(item.conquistaId || item.id);
+        const item = listaProgresso[i];
+        if (
+         item &&
+          (item.progresso === true ||
+          item.status === 'DESBLOQUEADA' ||
+          item.desbloqueada === true ||
+          item.conquistada === true ||
+          item.conquistaId)
+          ) {
+          idsDesbloqueados.push(item.conquistaId || item.id);
           }
         }
 
@@ -132,7 +139,7 @@ function Conquistas() {
 
           if (conquistada && !vistosSalvos.includes(c.id)) {
             vistosSalvos.push(c.id);
-            novaConquista = { nome: nome, icone: icone };
+            novaConquista = { nome: nome, descricao: c.descricao || '', icone: icone, conquistada: true, };
             if (nome.toLowerCase().includes('megabrain')) {
               abriuMegaBrain = true;
             }
@@ -156,11 +163,12 @@ function Conquistas() {
         }
 
         if (novaConquista) {
+          setSelecionada(novaConquista);
           setNotificacao(novaConquista);
           setTimeout(function () {
-            setNotificacao(null);
-          }, 4500);
-        }
+         setNotificacao(null);
+        }, 4500);
+      }
       } catch (err) {
         if (err && err.message) {
           setErro(err.message);
