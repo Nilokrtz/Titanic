@@ -3,7 +3,7 @@ import {
   buscarMe,
   fazerLogin,
   limparSessao,
-  } from '../../services/authService.js';
+  } from '../services/authService.js';
 
 const AuthContext = createContext(null);
 

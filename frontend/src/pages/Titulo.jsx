@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useAuth } from '../components/contexts/AuthContext.jsx';
+import { useAuth } from '../contexts/AuthContext.jsx';
 
 const fundo = '/img/fundos/titulo_telhado.png';
 

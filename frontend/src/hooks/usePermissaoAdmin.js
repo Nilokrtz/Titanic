@@ -1,4 +1,4 @@
-import { useAuth } from "../components/contexts/AuthContext.jsx";
+import { useAuth } from "../contexts/AuthContext.jsx";
 
 function usePermissaoAdmin() {
   const { usuario } = useAuth();
