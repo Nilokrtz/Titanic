@@ -1,9 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import MudancaRank from '../components/MudancaRank.jsx';
-import { buscarMeuPersonagem } from '../services/personagemService.js';
+import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js';
 
-function resolverImagemHeroi(dadosPersonagem) {
+const IMAGENS_HEROI = { 
+  front_end: '/img/Clara_Heroina.png', 
+  back_end: '/img/Nilo_Heroi.png', 
+  seguranca: '/img/Caio_Heroi.png', 
+  ia: '/img/Gabriel_Heroi.png', 
+  dados: '/img/Giulia_Heroina.png', 
+};
+
+function resolverImagemHeroi(dadosPersonagem, listaEspecializacoes) {
   if (dadosPersonagem && dadosPersonagem.imagemUrl) {
     return dadosPersonagem.imagemUrl;
   }
@@ -15,7 +23,9 @@ function resolverImagemHeroi(dadosPersonagem) {
   }
 
   let referencia = '';
-  if (dadosPersonagem && dadosPersonagem.especializacao) {
+  if (dadosPersonagem && dadosPersonagem.especializacoes && dadosPersonagem.especializacoes.nome) { 
+    referencia = dadosPersonagem.especializacoes.nome; 
+  } else if (dadosPersonagem && dadosPersonagem.especializacao) {
     if (typeof dadosPersonagem.especializacao === 'string') {
       referencia = dadosPersonagem.especializacao;
     } else if (dadosPersonagem.especializacao.nome) {
@@ -25,6 +35,15 @@ function resolverImagemHeroi(dadosPersonagem) {
     }
   }
 
+  if (!referencia && dadosPersonagem && dadosPersonagem.especializacao_id && Array.isArray(listaEspecializacoes)) { 
+    const encontrada = listaEspecializacoes.find(function (e) { 
+      return e.id === dadosPersonagem.especializacao_id; 
+    }); 
+    if (encontrada && encontrada.nome) {
+      referencia = encontrada.nome; 
+    } 
+  } 
+
   if (!referencia && dadosPersonagem && dadosPersonagem.classe) {
     if (typeof dadosPersonagem.classe === 'string') {
       referencia = dadosPersonagem.classe;
@@ -33,25 +52,29 @@ function resolverImagemHeroi(dadosPersonagem) {
     }
   }
 
+  if (referencia && IMAGENS_HEROI[String(referencia).toLowerCase()]) { 
+    return IMAGENS_HEROI[String(referencia).toLowerCase()]; 
+  } 
+
   if (!referencia && dadosPersonagem && dadosPersonagem.nome) {
     referencia = dadosPersonagem.nome;
   }
 
   const texto = String(referencia).toLowerCase();
 
-  if (texto.includes('clara')) {
+  if (texto.includes('clara') || texto.includes('front')) {
     return '/img/Clara_Heroina.png';
   }
-  if (texto.includes('caio')) {
+  if (texto.includes('caio') || texto.includes('seguranca')) { 
     return '/img/Caio_Heroi.png';
   }
-  if (texto.includes('gabriel')) {
+  if (texto.includes('gabriel') || texto === 'ia') { 
     return '/img/Gabriel_Heroi.png';
   }
-  if (texto.includes('nilo')) {
+  if (texto.includes('nilo') || texto.includes('back')) {
     return '/img/Nilo_Heroi.png';
   }
-  if (texto.includes('giulia')) {
+  if (texto.includes('giulia') || texto.includes('dados')) { 
     return '/img/Giulia_Heroina.png';
   }
 
@@ -60,6 +83,7 @@ function resolverImagemHeroi(dadosPersonagem) {
 
 function Ranking() {
     const [personagem, setPersonagem] = useState(null);
+    const [especializacoes, setEspecializacoes] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
     const [modalAberto, setModalAberto] = useState(false);
@@ -72,6 +96,14 @@ function Ranking() {
             setErro('');
 
         try {
+          const resEspec = await listarEspecializacoes().catch(function () { 
+              return null; 
+            }); 
+            const listaEspec = Array.isArray(resEspec) 
+              ? resEspec 
+              : (resEspec && (resEspec.items || resEspec.dados)) || [];
+            setEspecializacoes(listaEspec);
+
             const dados = await buscarMeuPersonagem();
             setPersonagem(dados);
 
@@ -145,7 +177,7 @@ function Ranking() {
      xpProximoNivel = 200;
     }
 
-const imagemHeroi = resolverImagemHeroi(personagem);
+const imagemHeroi = resolverImagemHeroi(personagem, especializacoes);
   
 const etapas = [
     {
