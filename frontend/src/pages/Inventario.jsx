@@ -12,7 +12,7 @@ import Alerta from '../components/admin/Alerta.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import SlotsMao from '../components/inventario/SlotsMao.jsx';
 
-function Inventario() {
+function Inventario({ modoModal = false, aoFechar } = {}) {
   const { playSfx } = useAudio();
   const modalDescarte = useModal();
 
@@ -93,8 +93,14 @@ function Inventario() {
     }
   }
 
+  let classeContainer =
+    'tela-fundo mx-auto flex min-h-screen max-w-5xl flex-col gap-5 px-4 py-8 text-white';
+  if (modoModal) {
+    classeContainer = 'flex flex-col gap-4 p-5 text-white';
+  }
+
   return (
-    <div className="tela-fundo mx-auto flex min-h-screen max-w-5xl flex-col gap-5 px-4 py-8 text-white">
+    <div className={classeContainer}>
       <div className="caixa-hud borda-dourada flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <h1 className="fonte-pixel text-lg text-amber-400">INVENTARIO</h1>
@@ -109,16 +115,27 @@ function Inventario() {
           </span>
           <Link
             to="/loja"
+            onClick={aoFechar}
             className="border-2 border-indigo-400 bg-slate-950 px-3 py-2 text-indigo-200 hover:border-amber-400"
           >
             LOJA
           </Link>
           <Link
             to="/hub"
+            onClick={aoFechar}
             className="border-2 border-amber-400 bg-slate-950 px-3 py-2 text-amber-300 hover:bg-amber-400 hover:text-slate-950"
           >
             VOLTAR AO HUB
           </Link>
+          {modoModal && aoFechar ? (
+            <button
+              type="button"
+              onClick={aoFechar}
+              className="border-2 border-red-500 bg-red-900/70 px-3 py-2 font-bold text-white hover:bg-red-800"
+            >
+              FECHAR
+            </button>
+          ) : null}
         </div>
       </div>
 
