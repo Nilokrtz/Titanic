@@ -1,24 +1,8 @@
-const IMAGENS_BOSS = {
-  diego: '/sprites/boss_diego/frente.png',
-}
-
-function buscarImagemBoss(sala) {
-  const nome = (sala.chefe_nome || '').trim().toLowerCase()
-  if (IMAGENS_BOSS[nome]) {
-    return IMAGENS_BOSS[nome]
-  }
-  if (sala.boss_final || nome.includes('diego')) {
-    return IMAGENS_BOSS.diego
-  }
-  return null
-}
-
 function PortaSalaHub(props) {
   const sala = props.sala
   const concluida = props.concluida
   const bloqueada = props.bloqueada
   const rankMinimoNome = props.rankMinimoNome || 'Estagiário'
-  const imagemBoss = buscarImagemBoss(sala)
   const tituloMateria = sala.disciplinas?.nome || sala.materia_foco || sala.nome
 
   return (
@@ -86,27 +70,6 @@ function PortaSalaHub(props) {
           </>
         )}
       </button>
-
-      {!concluida ? (
-        <div
-          title={sala.chefe_nome || 'Boss'}
-          className="pointer-events-none absolute -bottom-2 -right-3 z-20 flex flex-col items-center"
-        >
-          {imagemBoss ? (
-            <img
-              src={imagemBoss}
-              alt={sala.chefe_nome || 'Boss'}
-              className="h-12 w-12 object-contain [image-rendering:pixelated]"
-            />
-          ) : (
-            <div className="flex flex-col items-center">
-              <div className="h-3.5 w-3.5 border border-black bg-[#f1c27d]"></div>
-              <div className="h-4 w-4 border border-black bg-[#4ade80]"></div>
-              <div className="h-2.5 w-3.5 border border-black bg-[#2a2146]"></div>
-            </div>
-          )}
-        </div>
-      ) : null}
 
       {!concluida && !bloqueada ? (
         <div className="pointer-events-none absolute -top-28 left-1/2 z-30 hidden w-56 -translate-x-1/2 border-[3px] border-[#e8b964] bg-[#120c22] p-2.5 text-left shadow-lg group-hover:block">
