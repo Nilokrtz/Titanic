@@ -4,7 +4,7 @@ import StatusSala from "./StatusSala"
 
 function Navbar(props) {
   return (
-    <nav className="flex items-start justify-between gap-6 p-6">
+    <nav className="flex items-start justify-between gap-6 p-6 pr-20">
       <StatusPlayer
         nome={props.personagem.nome}
         avatar={props.personagem.avatar}

@@ -180,32 +180,6 @@ function Hub() {
           />
         </div>
       </main>
-
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-[#3d315e] bg-[#120c22] px-4 py-2.5 text-[10px]">
-        <p className="text-[#b8b0cc]">
-          Escolha um destino: o herói desliza até ele e entra automaticamente.
-        </p>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={movendo}
-            onClick={() => deslizarPara(12, 76, '/loja')}
-            className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-1.5 text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
-          >
-            Loja
-          </button>
-
-          <button
-            type="button"
-            disabled={movendo}
-            onClick={() => deslizarPara(88, 76, '/cassino')}
-            className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-1.5 text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
-          >
-            Cassino
-          </button>
-        </div>
-      </footer>
     </div>
   )
 }

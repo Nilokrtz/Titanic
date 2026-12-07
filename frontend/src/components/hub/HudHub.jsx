@@ -45,7 +45,7 @@ function HudHub(props) {
   const itensNaMao = montarSlots(props.itensMao)
 
   return (
-    <div className="fonte-pixel flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#3d315e] bg-[#120c22] px-4 py-2.5 text-[#f5f0e6]">
+    <div className="fonte-pixel flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#3d315e] bg-[#120c22] py-2.5 pl-4 pr-16 text-[#f5f0e6]">
       <div className="flex items-center gap-3">
         <div className="h-12 w-12 shrink-0 overflow-hidden border-2 border-[#e8b964] bg-[#1a1430]">
           <img
