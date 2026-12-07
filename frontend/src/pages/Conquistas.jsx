@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { buscarProgressoConquistas, listarConquistas } from '../services/conquistaService.js';
 import { buscarMeuPersonagem, listarEspecializacoes } from '../services/personagemService.js';
+import ConquistaBadge from '../components/ConquistaBadge.jsx';
 
 const IMAGENS_HEROI = {
   front_end: '/img/Clara_Heroina.png',
@@ -107,7 +108,9 @@ function Conquistas() {
           progresso = await buscarProgressoConquistas(dadosPersonagem.id);
         }
 
-        const listaProgresso = Array.isArray(progresso) ? progresso : (progresso.conquistas || progresso.dados || []);
+        const listaProgresso = Array.isArray(progresso)
+        ? progresso
+        : (progresso && (progresso.conquistas || progresso.dados || progresso.items)) || [];
         const idsDesbloqueados = [];
 
         for (let i = 0; i < listaProgresso.length; i++) {
@@ -168,7 +171,7 @@ function Conquistas() {
           setTimeout(function () {
          setNotificacao(null);
         }, 4500);
-      }
+        }
       } catch (err) {
         if (err && err.message) {
           setErro(err.message);
@@ -234,9 +237,7 @@ function Conquistas() {
                     </div>
                   </div>
 
-                  <span className={`border px-2 py-0.5 text-[10px] font-bold ${item.conquistada ? 'border-emerald-500 bg-emerald-950 text-emerald-300' : 'border-slate-700 bg-slate-950 text-slate-400'}`}>
-                    {item.conquistada ? 'DESBLOQUEADA' : 'BLOQUEADA'}
-                  </span>
+                  <ConquistaBadge conquistada={item.conquistada} />
                 </button>
               );
             })}

@@ -192,10 +192,11 @@ function Ranking() {
     }
 
     let rankAtual = 'Estagiario';
-    if (personagem && personagem.rankAtual) {
-     rankAtual = personagem.rankAtual;
-    }else if (personagem && personagem.ranks && personagem.ranks.nome) { 
-    } else if (personagem && personagem.rank_id && ranks.length > 0) {
+  if (personagem && personagem.rankAtual) {
+    rankAtual = personagem.rankAtual;
+  } else if (personagem && personagem.ranks && personagem.ranks.nome) {
+    rankAtual = personagem.ranks.nome;
+  } else if (personagem && personagem.rank_id && ranks.length > 0) {
      const rankEncontrado = ranks.find(function (r) { 
        return r.id === personagem.rank_id; 
      }); 
