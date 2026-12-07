@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAudio } from "./useAudio.js";
 import { buscarSala } from "../services/salaService.js";
 import { buscarMeuPersonagem } from "../services/personagemService.js";
 import { iniciarTentativa, responderQuestao, buscarTentativa } from "../services/tentativaService.js";
@@ -10,6 +11,7 @@ import { salaParaTela, bossDaSala } from "../data/salaMapper.js";
 import { personagemParaTela, pocoesParaMaos } from "../data/personagemMapper.js";
 
 function useBatalhaSala(id) {
+  const { playSfx } = useAudio();
   const [sala, setSala] = useState(data.sala);
   const [boss, setBoss] = useState(data.boss);
   const [personagem, setPersonagem] = useState(data.personagem);
@@ -96,6 +98,14 @@ function useBatalhaSala(id) {
 
     responderQuestao(tentativa.id, questao.id, letra).then((resultado) => {
       setVida(resultado.vida_restante);
+
+      if (resultado.status === "DERROTA") {
+        playSfx("morte");
+      } else if (resultado.dano_sofrido > 0) {
+        playSfx("dano");
+      } else {
+        playSfx("acerto");
+      }
 
       if (resultado.acertos !== undefined) {
         setAcertos(resultado.acertos);
