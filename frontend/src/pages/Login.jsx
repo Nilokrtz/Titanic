@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../components/contexts/AuthContext.jsx';
+import { buscarMeuPersonagem } from '../services/personagensService.js';
 import { sortearFundo } from '../fundos.js';
 
 function Login() {
@@ -20,12 +21,20 @@ function Login() {
 
     try {
       await login(email, senha);
-      navigate('/hub');
+
+      const meus = await buscarMeuPersonagem();
+
+      if (meus && meus.items && meus.items.length > 0) {
+        navigate('/hub');
+      } else {
+        navigate('/selecao-classe');
+      }
     } catch (e) {
-      setErro({
-        status: e.status || 500,
-        mensagem: 'E-mail ou senha invalidos',
-      });
+      if (e.status) {
+        setErro({ status: e.status, mensagem: 'E-mail ou senha invalidos' });
+      } else {
+        setErro({ status: 0, mensagem: 'Servidor indisponivel' });
+      }
     } finally {
        setCarregando(false);
     }
