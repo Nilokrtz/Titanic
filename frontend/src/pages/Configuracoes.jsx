@@ -1,23 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../components/contexts/AuthContext.jsx';
+import { useAudio } from '../hooks/useAudio.js';
 import { alterarSenha } from '../services/authService.js';
 import { sortearFundo } from '../fundos.js';
 
 function Configuracoes() {
   const { usuario, logout } = useAuth();
-  const [volume, setVolume] = useState(() => {
-    const salvo = localStorage.getItem('volume');
-    return salvo ? Number(salvo) : 50;
-  });
+  const {
+    volume,
+    muted,
+    musicaTocando,
+    setVolume,
+    toggleMute,
+    startMusic,
+    stopMusic,
+    playSfx,
+  } = useAudio();
   const [senhaAtual, setSenhaAtual] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
   const [aviso, setAviso] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const fundo = sortearFundo();
-
-  useEffect(() => {
-    localStorage.setItem('volume', volume);
-  }, [volume]);
+  const volumePorcentagem = Math.round(volume * 100);
 
   async function salvarSenha() {
     setAviso(null);
@@ -56,17 +60,45 @@ function Configuracoes() {
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between text-[10px] text-[#b8b0cc]">
             <span>VOLUME</span>
-            <span className="text-[#7ee787]">{volume}</span>
+            <span className="text-[#7ee787]">
+              {muted ? 'MUDO' : `${volumePorcentagem}%`}
+            </span>
           </div>
 
           <input
             type="range"
             min="0"
             max="100"
-            value={volume}
-            onChange={(e) => setVolume(e.target.value)}
+            value={volumePorcentagem}
+            onChange={(e) => setVolume(Number(e.target.value) / 100)}
             className="w-full"
           />
+
+          <div className="flex flex-wrap gap-3 pt-1">
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="border-2 border-[#e8b964] bg-[#1a1430] px-3 py-2 text-[10px] text-[#e8b964] hover:bg-[#e8b964] hover:text-[#120c22]"
+            >
+              {muted ? 'ATIVAR SOM' : 'MUTAR SOM'}
+            </button>
+
+            <button
+              type="button"
+              onClick={musicaTocando ? stopMusic : startMusic}
+              className="border-2 border-indigo-500 bg-[#1a1430] px-3 py-2 text-[10px] text-indigo-200 hover:border-[#e8b964]"
+            >
+              {musicaTocando ? 'PAUSAR MUSICA' : 'TOCAR MUSICA'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => playSfx('compra')}
+              className="border-2 border-emerald-500 bg-[#1a1430] px-3 py-2 text-[10px] text-emerald-300 hover:border-[#e8b964]"
+            >
+              TESTAR EFEITO
+            </button>
+          </div>
         </div>
       </div>
 

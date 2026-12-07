@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import {
   buscarMeuPersonagem,
   calcularValorVenda,
@@ -102,9 +103,23 @@ function Inventario() {
           </p>
         </div>
 
-        <span className="border-2 border-amber-400 bg-slate-950 px-3 py-2 text-xs text-amber-300">
-          MOEDAS: <strong>{personagem?.moedas ?? 0}</strong>
-        </span>
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="border-2 border-amber-400 bg-slate-950 px-3 py-2 text-amber-300">
+            MOEDAS: <strong>{personagem?.moedas ?? 0}</strong>
+          </span>
+          <Link
+            to="/loja"
+            className="border-2 border-indigo-400 bg-slate-950 px-3 py-2 text-indigo-200 hover:border-amber-400"
+          >
+            LOJA
+          </Link>
+          <Link
+            to="/hub"
+            className="border-2 border-amber-400 bg-slate-950 px-3 py-2 text-amber-300 hover:bg-amber-400 hover:text-slate-950"
+          >
+            VOLTAR AO HUB
+          </Link>
+        </div>
       </div>
 
       <Alerta tipo="erro" mensagem={erro} aoFechar={() => setErro('')} />
