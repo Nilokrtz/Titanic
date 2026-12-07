@@ -22,6 +22,9 @@ import EasterEgg from './pages/EasterEgg.jsx';
 import Vitoria from './pages/Vitoria';
 import Derrota from './pages/Derrota';
 import Loja from './pages/Loja.jsx'
+import Inventario from './pages/Inventario.jsx'
+import AdminItens from './pages/AdminItens.jsx'
+import AdminRanks from './pages/AdminRanks.jsx'
 import AdminEspecializacoes from './pages/AdminEspecializacoes.jsx';
 
 function App() {
@@ -44,16 +47,46 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route 
-           path="/loja"
-           element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Loja />
-              </AppLayout>
-            </ProtectedRoute>
-           }
-           />
+          <Route
+            path="/loja"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Loja />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/inventario"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Inventario />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/itens"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminItens />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/ranks"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AdminRanks />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin/perfis"
             element={
