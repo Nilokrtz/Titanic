@@ -70,20 +70,27 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.RMQ,
-    options: {
-      urls: [process.env.RABBITMQ_URL ?? 'amqp://guest:guest@localhost:5672'],
-      queue: 'send_email_eventos_queue',
-      queueOptions: {
-        durable: true,
+  const usarFila = process.env.RABBITMQ_URL ? true : false;
+
+  if (usarFila) {
+    app.connectMicroservice<MicroserviceOptions>({
+      transport: Transport.RMQ,
+      options: {
+        urls: [process.env.RABBITMQ_URL ?? 'amqp://guest:guest@localhost:5672'],
+        queue: 'send_email_eventos_queue',
+        queueOptions: {
+          durable: true,
+        },
       },
-    },
-  });
+    });
+  }
 
   app.enableShutdownHooks();
 
-  await app.startAllMicroservices();
+  if (usarFila) {
+    await app.startAllMicroservices();
+  }
+
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
