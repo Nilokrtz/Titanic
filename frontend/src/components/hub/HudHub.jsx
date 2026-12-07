@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import IconeItem from '../IconeItem.jsx'
 
 const slots = [0, 1]
 
@@ -124,9 +125,7 @@ function HudHub(props) {
                 className="flex h-9 w-9 items-center justify-center border-2 border-[#6d5fa3] bg-[#0b0912]"
               >
                 {item ? (
-                  <span className="text-center text-[8px] leading-tight text-[#e8b964]">
-                    {item.nome.slice(0, 4)}
-                  </span>
+                  <IconeItem tipo={(item.tipo_efeito || '').toUpperCase()} />
                 ) : (
                   <span className="text-[10px] text-[#4c3e67]">-</span>
                 )}

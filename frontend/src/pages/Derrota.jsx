@@ -180,8 +180,8 @@ function Derrota() {
           <div className="flex flex-col items-center justify-center gap-3">
             <div className="flex h-44 w-44 items-center justify-center border border-rose-500/50 bg-slate-900 p-3">
               <img
-                src="/img/Diego_boss.png"
-                alt="Boss Diego"
+                src={dados.imagemBoss || '/img/Diego_boss.png'}
+                alt={nomeBoss}
                 className="h-full w-full object-contain"
               />
             </div>

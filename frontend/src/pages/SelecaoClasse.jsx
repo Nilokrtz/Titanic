@@ -7,6 +7,9 @@ import {
 } from '../services/personagensService.js';
 import { sortearFundo } from '../fundos.js';
 
+const IMAGEM_DA_CLASSE = {
+  back_end: '/img/Nilo_Heroi.png',
+};
 
 function SelecaoClasse() {
   const [classes, setClasses] = useState([]);
@@ -127,7 +130,7 @@ function SelecaoClasse() {
             }
           >
             <img
-              src={`/sprites/${item.nome}/frente.png`}
+              src={IMAGEM_DA_CLASSE[item.nome] || `/sprites/${item.nome}/frente.png`}
               alt={item.nome}
               className="absolute bottom-0 left-1/2 h-[430px] -translate-x-1/2 [image-rendering:pixelated]"
             />
