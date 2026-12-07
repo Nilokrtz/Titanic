@@ -1,7 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAudio } from "./useAudio.js";
 
 function useJumpscareCavalo(ativo) {
+  const { playSfx } = useAudio();
+  const playSfxRef = useRef(playSfx);
   const [faseCavalo, setFaseCavalo] = useState("esperando");
+
+  useEffect(() => {
+    playSfxRef.current = playSfx;
+  }, [playSfx]);
 
   useEffect(() => {
     if (!ativo) {
@@ -9,6 +16,7 @@ function useJumpscareCavalo(ativo) {
     }
 
     const timer = setTimeout(() => {
+      playSfxRef.current("jumpscare");
       setFaseCavalo("pulando");
     }, 3000);
 

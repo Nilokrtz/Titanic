@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import {
   buscarMeuPersonagem,
   comprarItem,
@@ -178,13 +179,25 @@ async function handleVender(registro, quantidade = 1) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
           <span className="border-2 border-amber-400 bg-slate-950 px-3 py-2 text-amber-300">
             MOEDAS: <strong>{personagem?.moedas ?? 0}</strong>
           </span>
           <span className="border-2 border-indigo-500 bg-slate-950 px-3 py-2 text-slate-200">
             MAO: <strong>{totalNaMao}/{LIMITE_MAO}</strong>
           </span>
+          <Link
+            to="/inventario"
+            className="border-2 border-indigo-400 bg-slate-950 px-3 py-2 text-indigo-200 hover:border-amber-400"
+          >
+            INVENTARIO
+          </Link>
+          <Link
+            to="/hub"
+            className="border-2 border-amber-400 bg-slate-950 px-3 py-2 text-amber-300 hover:bg-amber-400 hover:text-slate-950"
+          >
+            VOLTAR AO HUB
+          </Link>
         </div>
       </div>
 

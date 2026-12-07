@@ -10,7 +10,7 @@ function Cadastro() {
   const [erro, setErro] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
-  const fundo = sortearFundo();
+  const [fundo] = useState(sortearFundo);
 
   async function handleSubmit(evento) {
     evento.preventDefault();
