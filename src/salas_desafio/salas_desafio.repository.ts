@@ -41,7 +41,7 @@ export class SalasDesafioRepository {
   async buscarSalaPorId(id: number){
     return this.prisma.salas_desafio.findUnique({
       where:{id},
-      include:{ranks: true, disciplinas: true}
+      include:{ranks: true, disciplinas: true, _count: { select: { quiz_questoes: true } }}
     });
   }
 
