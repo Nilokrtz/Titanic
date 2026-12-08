@@ -193,11 +193,7 @@ export class TentativasSalaService {
 
       const dano = await this.CalcularDanoBaseadoNaEspecializacao(data);
       const tentativaAtualizada = await this.verificaSeUsuarioEstaVivo(data, dano);
-
-      const vidaMaxima = Math.min(personagem.vida_maxima ?? 100, 100);
-      const vidaDoHud =
-        tentativaAtualizada.status === 'DERROTA' ? vidaMaxima : tentativaAtualizada.vida_restante;
-      await this.repository.atualizarVidaPersonagem(personagem.id, vidaDoHud);
+      await this.repository.atualizarVidaPersonagem(personagem.id, tentativaAtualizada.vida_restante);
       const progresso = {
         dano_sofrido: dano,
         vida_restante: tentativaAtualizada.vida_restante,

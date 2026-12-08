@@ -4,32 +4,32 @@ const bosses = {
   316: {
     fundo: "/img/fundos/lab_servidores.png",
     sprite: "/img/bosses/sildenir.png",
-    fala: "Mostre que domina REST, estagiário...",
+    fala: "Não seja marica, enfrente-me!",
   },
   317: {
     fundo: "/img/fundos/patio_muro.png",
     sprite: "/img/bosses/emilio.png",
-    fala: "Sua senha é 123456? Que perigo...",
+    fala: "Arroz, feijão e milho, não tem como perder!",
   },
   318: {
     fundo: "/img/fundos/lab_quadro.png",
     sprite: "/img/bosses/eduardo.png",
-    fala: "Vamos ver se você centraliza uma div.",
+    fala: "Aqui não tem muito oque inventar não.",
   },
   319: {
     fundo: "/img/fundos/sala_aula.png",
     sprite: "/img/bosses/eevee.png",
-    fala: "Bem-vindo à busca do trabalho infinito.",
+    fala: "NRP ta fora do ar tropa.",
   },
   320: {
     fundo: "/img/fundos/lab_servidores.png",
     sprite: "/img/bosses/gabriel.png",
-    fala: "Dois monitores, o dobro de perguntas!",
+    fala: "Aqui não tem muito mistério mesmo.",
   },
   321: {
     fundo: "/img/fundos/sala_aula.png",
     sprite: "/img/cavalo.png",
-    fala: "Hiiiin! Lógica é comigo.",
+    fala: "Só scrollar a página que eu apareço.",
     jumpscare: true,
   },
   322: {
